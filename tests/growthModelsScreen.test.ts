@@ -118,4 +118,18 @@ describe("GrowthModelsModel", () => {
       expect(Math.abs(fromModel - fromIntegrate)).toBeLessThan(1e-6);
     }
   });
+
+  it("finds extinction below the unstable equilibrium even beyond the plotted time range", () => {
+    const model = new GrowthModelsModel();
+    model.modelIdProperty.value = "harvesting";
+    model.y0Property.value = 0.5;
+    expect(model.equilibria).toHaveLength(2);
+    expect(model.extinctionTime).toBeCloseTo(0.6316, 3);
+    expect(model.solution(1)).toBe(0);
+    model.tMaxProperty.value = 0.5;
+    expect(model.extinctionTime).toBeCloseTo(0.6316, 3);
+    model.tMaxProperty.value = 0;
+    model.y0Property.value = 0;
+    expect(model.extinctionTime).toBe(0);
+  });
 });

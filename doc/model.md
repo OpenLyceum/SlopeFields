@@ -84,6 +84,9 @@ Default equation `logistic`, initial point \((0, 0.5)\). Density and segment sca
 field; Keep pins up to six curves; Clear removes them. Equilibria are classified from the
 sign of \(f\) just below / above each constant solution.
 
+Exact-solution overlays stay on the interval containing the initial point. The logistic
+curve stops at a pole, and the circle equation requires a nonzero initial height.
+
 ### Euler's Method
 
 Equations with a closed form only. Default \(y' = y\), \(h = 0.2\), from \((0,1)\) to
@@ -95,6 +98,10 @@ next smaller preset. Global error is \(|y_N - y_\mathrm{exact}(x_\mathrm{end})|\
 Default logistic. Switching models restores that model's parameter defaults; Reset All
 returns to logistic. The main plot pads slightly below \(y = 0\) so the initial-value handle
 and the \(y=0\) equilibrium label stay clear of the \(t\)-axis ticks.
+
+Harvesting can also lead to extinction at or below the critical harvest rate when the
+initial population is below the lower equilibrium. The screen reports the estimated
+extinction time when it lies within the plotted time range.
 
 ## Simplifications
 

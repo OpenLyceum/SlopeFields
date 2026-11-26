@@ -18,7 +18,7 @@ export type Equation = {
   readonly autonomous: boolean;
   /** Constant solutions y = c (empty if none). */
   readonly equilibria: readonly number[];
-  /** Particular solution through (x0, y0); omit when no elementary closed form. */
+  /** Particular solution through (x0, y0), or NaN outside its interval of validity. */
   readonly exact?: (x0: number, y0: number) => (x: number) => number;
   /** Default viewing window. */
   readonly domain: Bounds;
@@ -79,8 +79,11 @@ export const EQUATIONS: readonly Equation[] = [
       if (y0 === 1) {
         return (_x: number) => 1;
       }
-      const ratio = (1 - y0) / y0;
-      return (x: number) => 1 / (1 + ratio * Math.exp(-(x - x0)));
+      return (x: number) => {
+        // The denominator starts at 1. A change of sign crosses a pole into a different solution branch.
+        const denominator = y0 + (1 - y0) * Math.exp(x0 - x);
+        return denominator > 0 ? y0 / denominator : Number.NaN;
+      };
     },
     domain: { xMin: -4, xMax: 4, yMin: -1, yMax: 2 },
   },
@@ -108,14 +111,11 @@ export const EQUATIONS: readonly Equation[] = [
     autonomous: false,
     equilibria: [],
     exact: (x0: number, y0: number) => {
-      const r2 = x0 * x0 + y0 * y0;
-      const sign = Math.sign(y0) || 1;
+      const sign = Math.sign(y0);
       return (x: number) => {
-        const under = r2 - x * x;
-        if (under < 0) {
-          return Number.NaN;
-        }
-        return sign * Math.sqrt(under);
+        const under = (x0 - x) * (x0 + x) + y0 * y0;
+        // The ODE is undefined at y = 0, both at the initial point and at the branch endpoints.
+        return sign !== 0 && under > 0 ? sign * Math.sqrt(under) : Number.NaN;
       };
     },
     domain: { xMin: -4, xMax: 4, yMin: -4, yMax: 4 },

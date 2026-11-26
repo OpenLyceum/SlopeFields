@@ -50,6 +50,18 @@ describe("GrowthModels", () => {
     expect(above).toEqual([]);
   });
 
+  it("preserves the critical equilibrium at decimal-valued slider settings", () => {
+    for (const [r, K, harvest] of [
+      [0.8, 11, 2.2],
+      [0.3, 12, 0.9],
+    ] as const) {
+      const parameters = { ...base, r, K, harvest };
+      expect(growthEquilibria("harvesting", parameters)).toEqual([{ y: K / 2, stability: "semistable" }]);
+      expect(growthEquilibria("harvesting", { ...parameters, harvest: harvest - 0.1 })).toHaveLength(2);
+      expect(growthEquilibria("harvesting", { ...parameters, harvest: harvest + 0.1 })).toEqual([]);
+    }
+  });
+
   it("closed forms match RK4 within 1e-4 at t = 2", () => {
     const cases: Array<{
       id: "exponential" | "cooling" | "logistic";

@@ -9,7 +9,6 @@ import { BooleanProperty, NumberProperty, StringProperty } from "scenerystack/ax
 import { Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import {
-  criticalHarvest,
   type Equilibrium,
   GROWTH_MODEL_IDS,
   type GrowthModelId,
@@ -177,8 +176,8 @@ export class GrowthModelsModel implements TModel {
   }
 
   /**
-   * Time at which a harvesting solution first reaches y = 0, or null when the
-   * population stays positive on [0, tMax] (or the model is not harvesting).
+   * Time at which a harvesting solution first reaches y = 0, or null if it stays
+   * positive through the search limit or the model is not harvesting.
    */
   public get extinctionTime(): number | null {
     this.ensureTable();
@@ -285,13 +284,6 @@ export class GrowthModelsModel implements TModel {
       return;
     }
     this.tableKey = key;
-    this.cachedExtinctionTime = null;
-
-    if (!(tMax > 0)) {
-      this.table = [[0, y0]];
-      return;
-    }
-
     const h = tMax / GROWTH_RK4_DIVISOR;
     const f = this.rate;
     const raw = integrate((_t, y) => f(y), 0, y0, tMax, h, "rk4");
@@ -299,13 +291,10 @@ export class GrowthModelsModel implements TModel {
     this.table = clipped.points.length > 0 ? clipped.points : [[0, y0]];
     this.cachedExtinctionTime = clipped.extinctionTime;
 
-    // Over-harvesting may drive extinction after tMax — keep searching.
+    // A population below the lowest equilibrium can go extinct even below the critical harvest rate.
+    const lowestEquilibrium = this.equilibria[0];
     const last = this.table.at(-1);
-    if (
-      this.cachedExtinctionTime === null &&
-      last !== undefined &&
-      this.harvestProperty.value > criticalHarvest(this.parameters)
-    ) {
+    if (this.cachedExtinctionTime === null && last !== undefined && (!lowestEquilibrium || y0 < lowestEquilibrium.y)) {
       this.cachedExtinctionTime = findExtinctionBeyond(f, last, Math.max(h, 0.01));
     }
   }

@@ -31,6 +31,7 @@ import {
   criticalHarvest,
   GROWTH_MODEL_IDS,
   type GrowthModelId,
+  harvestMargin,
   logisticInflection,
 } from "../../common/model/GrowthModels.js";
 import { SlopeFieldNode } from "../../common/SlopeFieldNode.js";
@@ -57,6 +58,23 @@ const DEFAULTS_BY_ID: Record<GrowthModelId, GrowthParamDefaults> = {
   logistic: LOGISTIC_DEFAULTS,
   harvesting: HARVESTING_DEFAULTS,
 };
+
+/** Use the same warning and extinction time for the visible and accessible readouts. */
+function harvestingReadouts(model: GrowthModelsModel): string[] {
+  const strings = StringManager.getInstance().getLessonStrings();
+  const parameters = model.parameters;
+  const parts: string[] = [];
+  if (harvestMargin(parameters) < 0) {
+    parts.push(
+      StringUtils.fillIn(strings.extinctionWarningStringProperty.value, { value: format(criticalHarvest(parameters)) }),
+    );
+  }
+  const time = model.extinctionTime;
+  if (time !== null && time <= model.tMaxProperty.value) {
+    parts.push(StringUtils.fillIn(strings.extinctionTimeStringProperty.value, { t: format(time) }));
+  }
+  return parts;
+}
 
 /** Viewing window [0, tMax] × [yMin, yMax] for the main plot. */
 function yWindow(model: GrowthModelsModel): { yMin: number; yMax: number } {
@@ -196,7 +214,7 @@ export class GrowthModelsScreenView extends LessonView {
     // Announce once when harvesting crosses (or switches into) H > rK/4.
     let extinctionAnnounced = false;
     const maybeAnnounceExtinction = () => {
-      const above = model.modelId === "harvesting" && model.harvestProperty.value > criticalHarvest(model.parameters);
+      const above = model.modelId === "harvesting" && harvestMargin(model.parameters) < 0;
       if (above && !extinctionAnnounced) {
         extinctionAnnounced = true;
         modelBox.addAccessibleContextResponse(
@@ -374,13 +392,7 @@ export class GrowthModelsScreenView extends LessonView {
     if (model.modelId === "harvesting") {
       const crit = criticalHarvest(model.parameters);
       parts.push(StringUtils.fillIn(strings.criticalHarvestStringProperty.value, { value: format(crit) }));
-      if (model.harvestProperty.value > crit) {
-        parts.push(StringUtils.fillIn(strings.extinctionWarningStringProperty.value, { value: format(crit) }));
-        const tExt = model.extinctionTime;
-        if (tExt !== null && tExt <= model.tMaxProperty.value) {
-          parts.push(StringUtils.fillIn(strings.extinctionTimeStringProperty.value, { t: format(tExt) }));
-        }
-      }
+      parts.push(...harvestingReadouts(model));
     }
 
     return parts.join("   ");
@@ -419,23 +431,13 @@ export class GrowthModelsScreenView extends LessonView {
             )
             .join("; ");
 
-    let textValue = StringUtils.fillIn(strings.growthDetailsStringProperty.value, {
+    const details = StringUtils.fillIn(strings.growthDetailsStringProperty.value, {
       model: modelDisplayName(id, strings),
       params: params.join(", "),
       equilibria: eqText,
     });
 
-    if (id === "harvesting") {
-      const crit = criticalHarvest(model.parameters);
-      if (model.harvestProperty.value > crit) {
-        textValue += ` ${StringUtils.fillIn(strings.extinctionWarningStringProperty.value, { value: format(crit) })}`;
-        const tExt = model.extinctionTime;
-        if (tExt !== null && tExt <= model.tMaxProperty.value) {
-          textValue += ` ${StringUtils.fillIn(strings.extinctionTimeStringProperty.value, { t: format(tExt) })}`;
-        }
-      }
-    }
-    return textValue;
+    return id === "harvesting" ? [details, ...harvestingReadouts(model)].join(" ") : details;
   }
 
   private redraw(): void {

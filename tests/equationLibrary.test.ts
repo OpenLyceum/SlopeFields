@@ -65,6 +65,26 @@ describe("EquationLibrary", () => {
     }
   });
 
+  it("keeps logistic exact solutions on the branch containing the initial point", () => {
+    const exact = equationById("logistic").exact!;
+    const belowZero = exact(0, -1);
+    expect(belowZero(0.5)).toBeLessThan(-1);
+    expect(belowZero(Math.log(2))).toBeNaN();
+    expect(belowZero(2)).toBeNaN();
+
+    const aboveOne = exact(0, 2);
+    expect(aboveOne(-1)).toBeNaN();
+    expect(aboveOne(1)).toBeGreaterThan(1);
+  });
+
+  it("excludes the singular line and endpoints from circle exact solutions", () => {
+    const exact = equationById("circle").exact!;
+    expect(exact(0.75, 0)(0)).toBeNaN();
+    expect(exact(0, -2)(0)).toBe(-2);
+    expect(exact(0, -2)(2)).toBeNaN();
+    expect(exact(0, 2)(-2)).toBeNaN();
+  });
+
   it("RK4 traces agree with exact solutions within 1e-4 over a short interval", () => {
     for (const eq of EQUATIONS) {
       if (eq.exact === undefined) {

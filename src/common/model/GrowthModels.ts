@@ -93,40 +93,36 @@ export function growthEquilibria(id: GrowthModelId, p: GrowthParameters): Equili
       return list.sort((a, b) => a.y - b.y);
     }
     case "harvesting": {
-      // Solve r y (1 − y/K) − H = 0 → (r/K) y² − r y + H = 0.
-      const H = p.harvest;
-      const crit = criticalHarvest(p);
-      if (H > crit) {
+      const margin = harvestMargin(p);
+      if (margin < 0 || p.r === 0) {
         return [];
       }
-      // Discriminant of y² − K y + (H K / r) = 0.
-      if (p.r === 0) {
-        return [];
+      const midpoint = p.K / 2;
+      if (margin === 0) {
+        return [{ y: midpoint, stability: "semistable" }];
       }
-      const disc = p.K * p.K - (4 * H * p.K) / p.r;
-      if (disc < 0) {
-        return [];
-      }
-      const sqrtDisc = Math.sqrt(disc);
-      const yLower = (p.K - sqrtDisc) / 2;
-      const yUpper = (p.K + sqrtDisc) / 2;
-      // f′(y) = r − 2(r/K) y.
-      const fPrime = (y: number): number => p.r - (2 * p.r * y) / p.K;
-      if (Math.abs(H - crit) <= DERIV_EPS || Math.abs(sqrtDisc) <= DERIV_EPS) {
-        const y = p.K / 2;
-        return [{ y, stability: "semistable" }];
-      }
+      // Complete the square: f(y) = margin − (r/K)(y − K/2)².
+      const offset = Math.sqrt((margin * p.K) / p.r);
+      const slope = (2 * p.r * offset) / p.K;
       return [
-        { y: yLower, stability: classify(fPrime(yLower)) },
-        { y: yUpper, stability: classify(fPrime(yUpper)) },
-      ].sort((a, b) => a.y - b.y);
+        { y: midpoint - offset, stability: classify(slope) },
+        { y: midpoint + offset, stability: classify(-slope) },
+      ];
     }
   }
 }
 
-/** Critical harvest rate H* = r K / 4 (onset of extinction). @public */
+/** Critical harvest rate H* = r K / 4, above which all initial populations reach extinction. @public */
 export function criticalHarvest(p: GrowthParameters): number {
   return (p.r * p.K) / 4;
+}
+
+/** Difference between the critical and current harvest rates, treating roundoff at equality as zero. */
+export function harvestMargin(p: GrowthParameters): number {
+  const critical = criticalHarvest(p);
+  const margin = critical - p.harvest;
+  const roundoff = 2 * Number.EPSILON * Math.max(Math.abs(critical), Math.abs(p.harvest));
+  return Math.abs(margin) <= roundoff ? 0 : margin;
 }
 
 /**
