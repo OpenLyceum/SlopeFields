@@ -35,7 +35,7 @@ import {
   VBox,
 } from "scenerystack/scenery";
 import { ResetAllButton } from "scenerystack/scenery-phet";
-import { ScreenSummaryContent, ScreenView } from "scenerystack/sim";
+import { ScreenView } from "scenerystack/sim";
 import {
   Checkbox,
   ComboBox,
@@ -53,6 +53,10 @@ import {
   LIGHT_SURFACE_TEXT_FILL,
 } from "./SlopeFieldsButtonOptions.js";
 import { SlopeFieldsPanel } from "./SlopeFieldsPanel.js";
+import {
+  SlopeFieldsScreenSummaryContent,
+  type SlopeFieldsScreenSummaryOptions,
+} from "./SlopeFieldsScreenSummaryContent.js";
 
 type StringSource = string | ReadOnlyProperty<string>;
 type Paint = Rectangle["fill"];
@@ -491,6 +495,7 @@ export class Plot extends Node {
     );
   }
 
+  // The plot background is pointer-only. Arrow keys on the initial-point handle move the same point.
   public onDrag(callback: (x: number, y: number, start: boolean) => void): void {
     const input = new Rectangle(0, 0, this.widthInPixels, this.heightInPixels, {
       fill: "transparent",
@@ -654,14 +659,10 @@ class PlotHandle extends Node {
   }
 }
 
-type LessonOptions = {
+type LessonOptions = SlopeFieldsScreenSummaryOptions & {
   title: ReadOnlyProperty<string>;
   /** Height of the main plot in pixels; a shorter plot leaves room for a second graph under it. */
   plotHeight?: number;
-  playDescription: ReadOnlyProperty<string>;
-  hint: ReadOnlyProperty<string>;
-  details: ReadOnlyProperty<string>;
-  controlDescription: ReadOnlyProperty<string>;
 };
 
 export class LessonView extends ScreenView {
@@ -671,12 +672,7 @@ export class LessonView extends ScreenView {
 
   public constructor(options: LessonOptions) {
     super({
-      screenSummaryContent: new ScreenSummaryContent({
-        playAreaContent: options.playDescription,
-        controlAreaContent: options.controlDescription,
-        currentDetailsContent: options.details,
-        interactionHintContent: options.hint,
-      }),
+      screenSummaryContent: new SlopeFieldsScreenSummaryContent(options),
     });
     this.plot = new Plot(layout.plotWidth, options.plotHeight ?? layout.plotHeight);
     const title = text(options.title, 34, 920, true);
