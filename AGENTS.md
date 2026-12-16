@@ -38,7 +38,6 @@ Slope Fields (`slope-fields`) is a Calculus II simulation of first-order ODEs \(
 ## Compliance carve-outs
 
 - `memory-leak:PlotHandle` — file-private drag handle inside `LessonView.ts`; not exported for `describeDisposalLeaks`.
-- `skill:keyboard-help-sections`: `EulerScreen` imports shared helpers from `src/common/LessonView.ts`, which also defines `slider()` for the other screens; `EulerScreen` itself uses step-size radio presets and has no slider.
 
 ## Testing
 
