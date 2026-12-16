@@ -79,7 +79,8 @@ export class SlopeFieldScreenView extends LessonView {
     const manager = StringManager.getInstance();
     const strings = manager.getLessonStrings();
     const names = manager.getScreenNames();
-    const summary = manager.getSlopeFieldA11yStrings().screenSummary;
+    const a11y = manager.getSlopeFieldA11yStrings();
+    const summary = a11y.screenSummary;
 
     const dependencies = [
       model.equationIdProperty,
@@ -123,11 +124,17 @@ export class SlopeFieldScreenView extends LessonView {
       this.listParent,
       strings.equationStringProperty,
       292,
+      a11y.helpText.equationStringProperty,
     );
 
     const exactCheckbox = checkbox(model.showExactProperty, strings.exactSolutionStringProperty);
     const equilibriaCheckbox = checkbox(model.showEquilibriaProperty, strings.equilibriaStringProperty);
-    const isoclineCheckbox = checkbox(model.showIsoclineProperty, strings.isoclineStringProperty);
+    const isoclineCheckbox = checkbox(
+      model.showIsoclineProperty,
+      strings.isoclineStringProperty,
+      270,
+      a11y.helpText.isoclineStringProperty,
+    );
 
     const isoclineSlider = slider(
       strings.isoclineSlopeStringProperty,
@@ -138,6 +145,7 @@ export class SlopeFieldScreenView extends LessonView {
       undefined,
       0.5,
       model.isoclineSlopeProperty.rangeProperty,
+      a11y.helpText.isoclineSlopeStringProperty,
     );
     const densitySlider = slider(
       strings.arrowsPerRowStringProperty,
@@ -148,6 +156,7 @@ export class SlopeFieldScreenView extends LessonView {
       undefined,
       2,
       model.densityProperty.rangeProperty,
+      a11y.helpText.arrowsPerRowStringProperty,
     );
     const scaleSlider = slider(
       strings.arrowLengthStringProperty,
@@ -160,14 +169,22 @@ export class SlopeFieldScreenView extends LessonView {
       model.segmentScaleProperty.rangeProperty,
     );
 
-    const keepButton = button(strings.keepCurveStringProperty, () => {
-      model.keepCurve();
-      keepButton.addAccessibleContextResponse(strings.keepCurveResponseStringProperty);
-    });
-    const clearButton = button(strings.clearCurvesStringProperty, () => {
-      model.clearCurves();
-      clearButton.addAccessibleContextResponse(strings.clearCurvesResponseStringProperty);
-    });
+    const keepButton = button(
+      strings.keepCurveStringProperty,
+      () => {
+        model.keepCurve();
+        keepButton.addAccessibleContextResponse(strings.keepCurveResponseStringProperty);
+      },
+      a11y.helpText.keepCurveStringProperty,
+    );
+    const clearButton = button(
+      strings.clearCurvesStringProperty,
+      () => {
+        model.clearCurves();
+        clearButton.addAccessibleContextResponse(strings.clearCurvesResponseStringProperty);
+      },
+      a11y.helpText.clearCurvesStringProperty,
+    );
 
     Multilink.multilink([model.equationIdProperty], () => {
       const eq = model.equation;
@@ -269,6 +286,7 @@ export class SlopeFieldScreenView extends LessonView {
       drag: (px, py) => clampPoint(plot.modelX(px), plot.modelY(py)),
       keyboard: {
         name: strings.initialPointHandleStringProperty,
+        helpText: a11y.helpText.initialPointStringProperty,
         direction: "both",
         step: (dx, dy) => {
           const p = model.initialPointProperty.value;

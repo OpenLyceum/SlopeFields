@@ -162,7 +162,8 @@ export class GrowthModelsScreenView extends LessonView {
     const manager = StringManager.getInstance();
     const strings = manager.getLessonStrings();
     const names = manager.getScreenNames();
-    const summary = manager.getGrowthModelsA11yStrings().screenSummary;
+    const a11y = manager.getGrowthModelsA11yStrings();
+    const summary = a11y.screenSummary;
 
     const dependencies = [
       model.modelIdProperty,
@@ -200,12 +201,24 @@ export class GrowthModelsScreenView extends LessonView {
               ? strings.logisticGrowthStringProperty
               : strings.logisticHarvestingStringProperty,
     }));
-    const modelBox = comboBox(model.modelIdProperty, modelChoices, this.listParent, strings.modelStringProperty, 292);
+    const modelBox = comboBox(
+      model.modelIdProperty,
+      modelChoices,
+      this.listParent,
+      strings.modelStringProperty,
+      292,
+      a11y.helpText.modelStringProperty,
+    );
 
     this.sliderColumn = new VBox({ spacing: 7, align: "left" });
     this.rebuildSliders();
 
-    const phaseCheckbox = checkbox(model.showPhaseLineProperty, strings.phaseLineStringProperty);
+    const phaseCheckbox = checkbox(
+      model.showPhaseLineProperty,
+      strings.phaseLineStringProperty,
+      270,
+      a11y.helpText.phaseLineStringProperty,
+    );
     const equilibriaCheckbox = checkbox(model.showEquilibriaProperty, strings.equilibriaStringProperty);
     const fieldCheckbox = checkbox(model.showDirectionFieldProperty, strings.directionFieldStringProperty);
 
@@ -271,6 +284,7 @@ export class GrowthModelsScreenView extends LessonView {
       drag: (_px, py) => clampY0(plot.modelY(py)),
       keyboard: {
         name: strings.y0HandleStringProperty,
+        helpText: a11y.helpText.y0HandleStringProperty,
         direction: "upDown",
         step: (_dx, dy) => {
           const { yMin, yMax } = yWindow(model);
@@ -304,7 +318,9 @@ export class GrowthModelsScreenView extends LessonView {
     }
 
     const model = this.model;
-    const strings = StringManager.getInstance().getLessonStrings();
+    const manager = StringManager.getInstance();
+    const strings = manager.getLessonStrings();
+    const helpText = manager.getGrowthModelsA11yStrings().helpText;
     const id = model.modelId;
     const defaults = DEFAULTS_BY_ID[id];
 
@@ -313,27 +329,68 @@ export class GrowthModelsScreenView extends LessonView {
       property: NumberProperty,
       spec: { min: number; max: number; step: number },
       digits = 2,
+      accessibleHelpText?: ReadOnlyProperty<string>,
     ) => {
       // Pass rangeProperty so stepped constrainValue clamps snaps that fall outside [min, max].
-      const control = slider(label, property, spec.min, spec.max, digits, undefined, spec.step, property.rangeProperty);
+      const control = slider(
+        label,
+        property,
+        spec.min,
+        spec.max,
+        digits,
+        undefined,
+        spec.step,
+        property.rangeProperty,
+        accessibleHelpText,
+      );
       this.sliderColumn.addChild(control);
       this.sliderDisposables.push(control);
     };
 
     if (id === "cooling") {
-      add(strings.coolingRateRStringProperty, model.rProperty, defaults.r);
-      add(strings.ambientTemperatureStringProperty, model.ambientProperty, defaults.ambient, 1);
-      add(strings.initialTemperatureStringProperty, model.y0Property, defaults.y0, 1);
+      add(strings.coolingRateRStringProperty, model.rProperty, defaults.r, 2, helpText.rateStringProperty);
+      add(
+        strings.ambientTemperatureStringProperty,
+        model.ambientProperty,
+        defaults.ambient,
+        1,
+        helpText.ambientTemperatureStringProperty,
+      );
+      add(
+        strings.initialTemperatureStringProperty,
+        model.y0Property,
+        defaults.y0,
+        1,
+        helpText.initialValueStringProperty,
+      );
     } else if (id === "exponential") {
-      add(strings.growthRateRStringProperty, model.rProperty, defaults.r);
-      add(strings.initialValueStringProperty, model.y0Property, defaults.y0);
+      add(strings.growthRateRStringProperty, model.rProperty, defaults.r, 2, helpText.rateStringProperty);
+      add(strings.initialValueStringProperty, model.y0Property, defaults.y0, 2, helpText.initialValueStringProperty);
     } else {
-      add(strings.growthRateRStringProperty, model.rProperty, defaults.r);
-      add(strings.carryingCapacityKStringProperty, model.kProperty, defaults.K, 1);
+      add(strings.growthRateRStringProperty, model.rProperty, defaults.r, 2, helpText.rateStringProperty);
+      add(
+        strings.carryingCapacityKStringProperty,
+        model.kProperty,
+        defaults.K,
+        1,
+        helpText.carryingCapacityStringProperty,
+      );
       if (id === "harvesting") {
-        add(strings.harvestRateHStringProperty, model.harvestProperty, defaults.harvest, 1);
+        add(
+          strings.harvestRateHStringProperty,
+          model.harvestProperty,
+          defaults.harvest,
+          1,
+          helpText.harvestRateStringProperty,
+        );
       }
-      add(strings.initialPopulationStringProperty, model.y0Property, defaults.y0, 1);
+      add(
+        strings.initialPopulationStringProperty,
+        model.y0Property,
+        defaults.y0,
+        1,
+        helpText.initialValueStringProperty,
+      );
     }
     add(strings.timeMaxStringProperty, model.tMaxProperty, defaults.tMax, 1);
   }

@@ -70,7 +70,8 @@ export class EulerScreenView extends LessonView {
     const manager = StringManager.getInstance();
     const strings = manager.getLessonStrings();
     const names = manager.getScreenNames();
-    const summary = manager.getEulerA11yStrings().screenSummary;
+    const a11y = manager.getEulerA11yStrings();
+    const summary = a11y.screenSummary;
 
     const dependencies = [
       model.equationIdProperty,
@@ -128,6 +129,7 @@ export class EulerScreenView extends LessonView {
       this.listParent,
       strings.equationStringProperty,
       292,
+      a11y.helpText.equationStringProperty,
     );
 
     const stepSizeChoices: Choice<number>[] = STEP_SIZE_PRESETS.map((h) => ({
@@ -140,17 +142,22 @@ export class EulerScreenView extends LessonView {
       orientation: "horizontal",
       size: 13,
       width: 44,
+      accessibleHelpText: a11y.helpText.stepSizeStringProperty,
     });
 
-    const stepButton = button(strings.stepStringProperty, () => {
-      model.stepForward();
-      stepButton.addAccessibleContextResponse(
-        StringUtils.fillIn(strings.stepResponseStringProperty.value, {
-          taken: `${model.stepsTakenProperty.value}`,
-          n: `${model.totalSteps}`,
-        }),
-      );
-    });
+    const stepButton = button(
+      strings.stepStringProperty,
+      () => {
+        model.stepForward();
+        stepButton.addAccessibleContextResponse(
+          StringUtils.fillIn(strings.stepResponseStringProperty.value, {
+            taken: `${model.stepsTakenProperty.value}`,
+            n: `${model.totalSteps}`,
+          }),
+        );
+      },
+      a11y.helpText.stepStringProperty,
+    );
     const playLabel = computed(
       [model.isPlayingProperty, strings.playStringProperty, strings.pauseStringProperty],
       () => (model.isPlayingProperty.value ? strings.pauseStringProperty.value : strings.playStringProperty.value),
@@ -161,20 +168,38 @@ export class EulerScreenView extends LessonView {
       }
       model.isPlayingProperty.value = !model.isPlayingProperty.value;
     });
-    const showAllButton = button(strings.showAllStringProperty, () => model.showAll());
+    const showAllButton = button(
+      strings.showAllStringProperty,
+      () => model.showAll(),
+      a11y.helpText.showAllStringProperty,
+    );
     const restartButton = button(strings.restartStringProperty, () => model.restart());
-    const halveButton = button(strings.halveHStringProperty, () => {
-      model.halveStep();
-      halveButton.addAccessibleContextResponse(
-        StringUtils.fillIn(strings.halveHResponseStringProperty.value, {
-          h: format(model.stepSizeProperty.value, 2),
-        }),
-      );
-    });
+    const halveButton = button(
+      strings.halveHStringProperty,
+      () => {
+        model.halveStep();
+        halveButton.addAccessibleContextResponse(
+          StringUtils.fillIn(strings.halveHResponseStringProperty.value, {
+            h: format(model.stepSizeProperty.value, 2),
+          }),
+        );
+      },
+      a11y.helpText.halveHStringProperty,
+    );
 
     const exactCheckbox = checkbox(model.showExactProperty, strings.exactSolutionStringProperty);
-    const heunCheckbox = checkbox(model.showHeunProperty, strings.improvedEulerStringProperty);
-    const rk4Checkbox = checkbox(model.showRk4Property, strings.rk4StringProperty);
+    const heunCheckbox = checkbox(
+      model.showHeunProperty,
+      strings.improvedEulerStringProperty,
+      270,
+      a11y.helpText.improvedEulerStringProperty,
+    );
+    const rk4Checkbox = checkbox(
+      model.showRk4Property,
+      strings.rk4StringProperty,
+      270,
+      a11y.helpText.rk4StringProperty,
+    );
     const fieldCheckbox = checkbox(model.showFieldProperty, strings.slopeFieldStringProperty);
 
     Multilink.multilink(
@@ -258,6 +283,7 @@ export class EulerScreenView extends LessonView {
       drag: (px, py) => clampStart(plot.modelX(px), plot.modelY(py)),
       keyboard: {
         name: strings.startPointHandleStringProperty,
+        helpText: a11y.helpText.startPointStringProperty,
         direction: "both",
         step: (dx, dy) => {
           clampStart(
@@ -279,6 +305,7 @@ export class EulerScreenView extends LessonView {
       drag: (px) => clampXEnd(plot.modelX(px)),
       keyboard: {
         name: strings.xEndHandleStringProperty,
+        helpText: a11y.helpText.xEndStringProperty,
         direction: "leftRight",
         step: (dx) => clampXEnd(model.xEndProperty.value + dx * X_END_STEP),
       },

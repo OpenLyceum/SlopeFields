@@ -11,6 +11,15 @@
         "playArea": "Un champ de pentes pour une équation différentielle du premier ordre, avec la solution passant par le point initial et, en option, la courbe exacte, les équilibres et l’isocline.",
         "controlArea": "Choisissez une équation, affichez la solution exacte, les équilibres et l’isocline, réglez la densité et la longueur des flèches, et conservez ou effacez des courbes. Tout réinitialiser restaure l’état de départ.",
         "interactionHint": "Faites glisser le point initial sur le graphique, ou choisissez une équation et explorez le champ de pentes."
+      },
+      "helpText": {
+        "equation": "Choisissez une équation différentielle du premier ordre y′ = f(x, y) dans la bibliothèque.",
+        "isocline": "Affichez ou masquez la courbe isocline le long de laquelle le champ a la pente constante c.",
+        "isoclineSlope": "Réglez la valeur de pente constante c tracée par l’isocline.",
+        "arrowsPerRow": "Réglez le nombre de segments de pente tracés sur chaque rangée et chaque colonne de la grille.",
+        "keepCurve": "Épinglez la courbe solution actuelle sur le graphique pour la comparer à d’autres conditions initiales.",
+        "clearCurves": "Effacez toutes les courbes solutions épinglées sur le graphique.",
+        "initialPoint": "Faites glisser sur le graphique ou utilisez les touches fléchées pour déplacer le point initial (x₀, y₀) et tracer une nouvelle solution."
       }
     },
     "euler": {
@@ -18,6 +27,17 @@
         "playArea": "Un graphique de la méthode d’Euler pour une équation différentielle du premier ordre, avec la solution exacte, des courbes optionnelles de Heun et RK4, et un champ de pentes.",
         "controlArea": "Choisissez une équation et un pas, avancez ou lancez la méthode d’Euler, comparez avec Euler amélioré et RK4, et affichez la courbe exacte et le champ de pentes. Tout réinitialiser restaure l’état de départ.",
         "interactionHint": "Faites glisser le point de départ ou la poignée de x final, choisissez un pas, puis avancez ou lancez la méthode d’Euler."
+      },
+      "helpText": {
+        "equation": "Choisissez une équation différentielle du premier ordre à intégrer numériquement par la méthode d’Euler.",
+        "stepSize": "Choisissez la taille de pas prédéfinie h utilisée par Euler, Euler amélioré (Heun) et RK4.",
+        "step": "Faites avancer la méthode d’Euler d’un pas tangent de longueur h.",
+        "showAll": "Calculez et tracez immédiatement tous les pas d’Euler restants jusqu’à x final.",
+        "halveH": "Divisez le pas h par deux pour comparer la décroissance des erreurs d’ordre 1, 2 et 4.",
+        "improvedEuler": "Superposez l’approximation d’Euler amélioré (Heun, ordre 2) pour comparer.",
+        "rk4": "Superposez l’approximation de Runge–Kutta d’ordre 4 (RK4) pour comparer.",
+        "startPoint": "Faites glisser sur le graphique ou utilisez les touches fléchées pour déplacer le point de départ (x₀, y₀).",
+        "xEnd": "Faites glisser horizontalement ou utilisez les flèches Gauche et Droite pour déplacer la borne droite x final de l’intervalle d’intégration."
       }
     },
     "growthModels": {
@@ -25,6 +45,16 @@
         "playArea": "Un graphique de la population ou de la température en fonction du temps pour un modèle de croissance autonome, avec équilibres, champ de directions et ligne de phase f(y) en option.",
         "controlArea": "Choisissez un modèle de croissance, ajustez ses paramètres, et affichez la ligne de phase, les équilibres et le champ de directions. Tout réinitialiser restaure la croissance logistique.",
         "interactionHint": "Choisissez un modèle, faites glisser la valeur initiale sur l’axe t = 0, et explorez les équilibres sur la ligne de phase."
+      },
+      "helpText": {
+        "model": "Choisissez un modèle différentiel autonome : exponentiel, refroidissement de Newton, logistique ou logistique avec prélèvement.",
+        "rate": "Réglez le paramètre de taux intrinsèque de croissance ou de refroidissement r.",
+        "carryingCapacity": "Réglez la capacité de charge K, qui fixe l’équilibre supérieur de la croissance logistique.",
+        "ambientTemperature": "Réglez la température ambiante Ta vers laquelle évolue la température.",
+        "harvestRate": "Réglez le taux de prélèvement constant H ; dépasser rK/4 supprime les équilibres et mène la population à l’extinction.",
+        "initialValue": "Réglez la valeur initiale en t = 0, également déplaçable directement sur l’axe t = 0.",
+        "phaseLine": "Affichez ou masquez la ligne de phase f(y) en fonction de y sous le graphique principal, avec les équilibres et le sens d’évolution.",
+        "y0Handle": "Faites glisser verticalement le long de l’axe t = 0 ou utilisez les flèches Haut et Bas pour modifier la valeur initiale."
       }
     }
   },

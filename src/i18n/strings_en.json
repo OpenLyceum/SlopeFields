@@ -11,6 +11,15 @@
         "playArea": "A slope field for a first-order differential equation, with the solution through the initial point and optional exact curve, equilibria, and isocline.",
         "controlArea": "Choose an equation, toggle exact solution, equilibria, and isocline, adjust arrow density and length, and keep or clear solution curves. Reset All restores the starting state.",
         "interactionHint": "Drag the initial point on the graph, or choose an equation and explore the slope field."
+      },
+      "helpText": {
+        "equation": "Choose a first-order differential equation y′ = f(x, y) from the library.",
+        "isocline": "Toggle the isocline curve along which the slope field has the constant slope c.",
+        "isoclineSlope": "Adjust the constant slope value c traced by the isocline overlay.",
+        "arrowsPerRow": "Adjust how many slope segments are drawn across each row and column of the grid.",
+        "keepCurve": "Pin the current solution curve on the graph to compare it with solutions through other initial points.",
+        "clearCurves": "Remove all pinned solution curves from the graph.",
+        "initialPoint": "Drag on the graph or use the arrow keys to move the initial point (x₀, y₀) and trace a new solution curve."
       }
     },
     "euler": {
@@ -18,6 +27,17 @@
         "playArea": "A plot of Euler's method for a first-order differential equation, with the exact solution, optional Heun and RK4 overlays, and a slope field.",
         "controlArea": "Choose an equation and step size, step or play through Euler's method, compare with Improved Euler and RK4, and toggle the exact curve and slope field. Reset All restores the starting state.",
         "interactionHint": "Drag the starting point or the end-x handle, choose a step size, then step or play through Euler's method."
+      },
+      "helpText": {
+        "equation": "Choose a first-order differential equation to integrate numerically with Euler's method.",
+        "stepSize": "Choose the preset step size h used by Euler, Improved Euler (Heun), and RK4.",
+        "step": "Advance Euler's method by one tangent step of size h.",
+        "showAll": "Compute and plot all remaining Euler steps up to x_end immediately.",
+        "halveH": "Cut the step size h in half to compare how first-, second-, and fourth-order errors shrink.",
+        "improvedEuler": "Overlay the second-order Improved Euler (Heun) approximation for comparison.",
+        "rk4": "Overlay the fourth-order Runge–Kutta (RK4) approximation for comparison.",
+        "startPoint": "Drag on the graph or use the arrow keys to move the starting point (x₀, y₀).",
+        "xEnd": "Drag horizontally or use Left and Right arrow keys to move the right endpoint x_end of the integration interval."
       }
     },
     "growthModels": {
@@ -25,6 +45,16 @@
         "playArea": "A plot of population or temperature versus time for an autonomous growth model, with optional equilibria, direction field, and a phase line of f(y) versus y.",
         "controlArea": "Choose a growth model, adjust its parameters, and toggle the phase line, equilibria, and direction field. Reset All restores logistic growth defaults.",
         "interactionHint": "Choose a model, drag the initial value on the t = 0 axis, and explore equilibria on the phase line."
+      },
+      "helpText": {
+        "model": "Choose an autonomous differential equation model: exponential, Newton's cooling, logistic, or logistic with harvesting.",
+        "rate": "Adjust the intrinsic growth or cooling rate parameter r.",
+        "carryingCapacity": "Adjust the carrying capacity K, setting the upper equilibrium of logistic growth.",
+        "ambientTemperature": "Adjust the ambient temperature Ta toward which the temperature relaxes.",
+        "harvestRate": "Adjust the constant harvest rate H; exceeding rK/4 eliminates equilibria and drives the population to extinction.",
+        "initialValue": "Adjust the initial value at t = 0, also draggable directly on the t = 0 axis.",
+        "phaseLine": "Toggle the phase-line plot of f(y) versus y below the main graph showing equilibria and flow direction.",
+        "y0Handle": "Drag vertically along the t = 0 axis or use Up and Down arrow keys to change the initial value."
       }
     }
   },

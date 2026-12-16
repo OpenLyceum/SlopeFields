@@ -11,6 +11,15 @@
         "playArea": "Un campo de pendientes para una ecuación diferencial de primer orden, con la solución que pasa por el punto inicial y, de forma opcional, la curva exacta, los equilibrios y la isoclina.",
         "controlArea": "Elige una ecuación, muestra la solución exacta, los equilibrios y la isoclina, ajusta la densidad y la longitud de las flechas, y guarda o borra curvas. Restablecer todo vuelve al estado inicial.",
         "interactionHint": "Arrastra el punto inicial en la gráfica, o elige una ecuación y explora el campo de pendientes."
+      },
+      "helpText": {
+        "equation": "Elige una ecuación diferencial de primer orden y′ = f(x, y) de la biblioteca.",
+        "isocline": "Muestra u oculta la curva isoclina a lo largo de la cual el campo tiene la pendiente constante c.",
+        "isoclineSlope": "Ajusta el valor de pendiente constante c trazado por la isoclina.",
+        "arrowsPerRow": "Ajusta cuántos segmentos de pendiente se dibujan en cada fila y columna de la cuadrícula.",
+        "keepCurve": "Fija la curva solución actual en la gráfica para compararla con soluciones desde otros puntos iniciales.",
+        "clearCurves": "Borra todas las curvas solución fijadas en la gráfica.",
+        "initialPoint": "Arrastra en la gráfica o usa las teclas de flecha para mover el punto inicial (x₀, y₀) y trazar una nueva solución."
       }
     },
     "euler": {
@@ -18,6 +27,17 @@
         "playArea": "Una gráfica del método de Euler para una ecuación diferencial de primer orden, con la solución exacta, superposiciones opcionales de Heun y RK4, y un campo de pendientes.",
         "controlArea": "Elige una ecuación y un tamaño de paso, avanza o reproduce el método de Euler, compáralo con Euler mejorado y RK4, y muestra la curva exacta y el campo de pendientes. Restablecer todo vuelve al estado inicial.",
         "interactionHint": "Arrastra el punto inicial o el control de x final, elige un tamaño de paso y luego avanza o reproduce el método de Euler."
+      },
+      "helpText": {
+        "equation": "Elige una ecuación diferencial de primer orden para integrarla numéricamente con el método de Euler.",
+        "stepSize": "Elige el tamaño de paso predefinido h usado por Euler, Euler mejorado (Heun) y RK4.",
+        "step": "Avanza el método de Euler un paso tangente de tamaño h.",
+        "showAll": "Calcula y dibuja de inmediato todos los pasos restantes de Euler hasta x final.",
+        "halveH": "Divide el tamaño de paso h por dos para comparar cómo disminuyen los errores de primer, segundo y cuarto orden.",
+        "improvedEuler": "Superpone la aproximación de Euler mejorado (Heun, segundo orden) para comparar.",
+        "rk4": "Superpone la aproximación de Runge–Kutta de cuarto orden (RK4) para comparar.",
+        "startPoint": "Arrastra en la gráfica o usa las teclas de flecha para mover el punto inicial (x₀, y₀).",
+        "xEnd": "Arrastra horizontalmente o usa las flechas Izquierda y Derecha para mover el extremo derecho x final del intervalo de integración."
       }
     },
     "growthModels": {
@@ -25,6 +45,16 @@
         "playArea": "Una gráfica de población o temperatura frente al tiempo para un modelo de crecimiento autónomo, con equilibrios, campo de direcciones y línea de fase f(y) opcionales.",
         "controlArea": "Elige un modelo de crecimiento, ajusta sus parámetros y muestra la línea de fase, los equilibrios y el campo de direcciones. Restablecer todo vuelve al crecimiento logístico.",
         "interactionHint": "Elige un modelo, arrastra el valor inicial en el eje t = 0 y explora los equilibrios en la línea de fase."
+      },
+      "helpText": {
+        "model": "Elige un modelo diferencial autónomo: exponencial, enfriamiento de Newton, logístico o logístico con recolección.",
+        "rate": "Ajusta el parámetro de tasa intrínseca de crecimiento o enfriamiento r.",
+        "carryingCapacity": "Ajusta la capacidad de carga K, que fija el equilibrio superior del crecimiento logístico.",
+        "ambientTemperature": "Ajusta la temperatura ambiente Ta hacia la cual evoluciona la temperatura.",
+        "harvestRate": "Ajusta la tasa constante de recolección H; superar rK/4 elimina los equilibrios y lleva la población a la extinción.",
+        "initialValue": "Ajusta el valor inicial en t = 0, también arrastrable directamente sobre el eje t = 0.",
+        "phaseLine": "Muestra u oculta la gráfica de línea de fase f(y) frente a y bajo la gráfica principal, con los equilibrios y la dirección del flujo.",
+        "y0Handle": "Arrastra verticalmente a lo largo del eje t = 0 o usa las flechas Arriba y Abajo para cambiar el valor inicial."
       }
     }
   },
