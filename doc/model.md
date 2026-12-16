@@ -16,15 +16,17 @@ Slope Fields is a Calculus II simulation of first-order ordinary differential eq
 
 ## Quantities and units
 
-| Quantity | Symbol | Units | Range |
+| Quantity | Symbol | Units | Range / defaults |
 |---|---|---|---|
-| Independent variable | \(x\) or \(t\) | dimensionless (or time) | per-equation window |
-| Dependent variable | \(y\) | dimensionless | per-equation window |
-| Step size | \(h\) | same as \(x\) | positive presets on Euler |
-| Growth rate | \(r\) | 1/time | model-dependent |
-| Carrying capacity | \(K\) | same as \(y\) | \(> 0\) |
-| Ambient temperature | \(T_a\) | same as \(y\) | any |
-| Harvest rate | \(H\) | same as \(y'\) | \(\ge 0\) |
+| Independent variable | \(x\) or \(t\) | dimensionless (or time) | per-equation window; Growth Models \(t_{\max}\) up to 10–20 |
+| Dependent variable | \(y\) | dimensionless | per-equation window; Growth Models \(y_0 \in [0, 10]\) (exp), \([0, 100]\) (cooling), \([0, 25]\) (logistic / harvesting) |
+| Field density / segment scale | — | — | Slope Field: density \(9\text{–}31\) (default 21), scale \(0.3\text{–}1.0\) (default 0.7) |
+| Isocline slope | \(c\) | same as \(y'\) | \([-3, 3]\) (default 0) |
+| Step size | \(h\) | same as \(x\) | \([0.05, 1]\), presets \(\{0.8, 0.4, 0.2, 0.1, 0.05\}\) (default 0.2) |
+| Growth / cooling rate | \(r\) | 1/time | \([-1, 1]\) (exp, default 0.3); \([0.05, 1]\) (cooling, default 0.3); \([0.1, 2]\) (logistic / harvesting, default 0.8) |
+| Carrying capacity | \(K\) | same as \(y\) | \([2, 20]\) (default 10) |
+| Ambient temperature | \(T_a\) | same as \(y\) | \([0, 40]\) (default 20) |
+| Harvest rate | \(H\) | same as \(y'\) | \([0, 5]\) (default 1) |
 
 ## Governing equations
 
@@ -72,7 +74,8 @@ and forward-to-\(x_\max\) in increasing \(x\).
 
 Closed forms (from \(t=0\)): exponential \(y_0 e^{rt}\); cooling
 \(T_a + (y_0-T_a)e^{-rt}\); logistic \(K\big/\bigl(1+\frac{K-y_0}{y_0}e^{-rt}\bigr)\)
-(\(y_0=0\to 0\)). Harvesting has no elementary closed form (RK4 in the view).
+(\(y_0=0\to 0\)). Harvesting has no elementary closed form; `GrowthModelsModel` integrates
+it numerically with RK4 (\(h = t_\max / 600\)) and clips the trace at \(y = 0\).
 Characteristic times: doubling \(\ln 2/r\) or half-life \(\ln 2/|r|\) for exponential;
 half-life of the temperature difference \(\ln 2/r\) for cooling.
 
@@ -108,4 +111,4 @@ extinction time when it lies within the plotted time range.
 - Planar autonomous / non-autonomous first-order ODEs only (no systems, no higher order).
 - Fixed-step integrators; no adaptive step-size control.
 - Solution traces are clipped by an expanded viewing window rather than analytic domain analysis.
-- Harvesting closed form is omitted; the view integrates numerically.
+- Harvesting closed form is omitted; `GrowthModelsModel` integrates it numerically with RK4 and searches past \(t_\max\) (up to \(t = 200\)) when estimating extinction time.
