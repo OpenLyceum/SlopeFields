@@ -37,7 +37,7 @@ Slope Fields (`slope-fields`) is a Calculus II simulation of first-order ODEs \(
 
 ## Compliance carve-outs
 
-- `memory-leak:PlotHandle` — file-private drag handle inside `LessonView.ts`; not exported for `describeDisposalLeaks`.
+None. This sim follows the template, the compliance audit and the skill probes without approved deviations.
 
 ## Testing
 
