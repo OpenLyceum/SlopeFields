@@ -134,3 +134,18 @@ describe("step-size presets", () => {
     }
   });
 });
+
+describe("Euler landing prediction", () => {
+  it("judges above, on or below at x_end and asks again for a new problem, not a new step size", () => {
+    const model = new EulerModel();
+    const answer = model.landing;
+    expect(["above", "on", "below"]).toContain(answer);
+    model.prediction.commit(answer);
+    expect(model.prediction.verdictProperty.value).toBe("right");
+    model.halveStep();
+    expect(model.prediction.revealedProperty.value).toBe(true);
+    model.y0Property.value += 0.5;
+    expect(model.prediction.revealedProperty.value).toBe(false);
+    model.dispose();
+  });
+});

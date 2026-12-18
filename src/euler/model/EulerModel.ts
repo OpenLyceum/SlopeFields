@@ -10,6 +10,7 @@ import { Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { EQUATIONS, type Equation, equationById } from "../../common/model/EquationLibrary.js";
 import { type Method, step } from "../../common/model/odeSolvers.js";
+import { Prediction } from "../../common/model/Prediction.js";
 import {
   PLAY_STEP_INTERVAL,
   STEP_SIZE_DEFAULT,
@@ -70,6 +71,10 @@ function snapStepSize(h: number): number {
   return h;
 }
 
+/** Where Euler's last point lands against the exact solution at x_end; the student predicts one. */
+export const landings = ["above", "on", "below"] as const;
+export type Landing = (typeof landings)[number];
+
 export class EulerModel implements TModel {
   public readonly equationIdProperty: StringProperty;
   public readonly x0Property: NumberProperty;
@@ -82,6 +87,12 @@ export class EulerModel implements TModel {
   public readonly showRk4Property: BooleanProperty;
   public readonly showExactProperty: BooleanProperty;
   public readonly showFieldProperty: BooleanProperty;
+  /**
+   * Will Euler finish above, on or below the exact solution? The exact curve, the exact column
+   * and the errors stay hidden until the student commits. A new equation or initial-value
+   * problem asks again; a new step size does not.
+   */
+  public readonly prediction: Prediction<Landing>;
 
   /** Accumulated real time toward the next auto-step while playing. */
   private playElapsed = 0;
@@ -137,6 +148,20 @@ export class EulerModel implements TModel {
     });
     this.y0Property.link(resetSteps);
     this.xEndProperty.link(resetSteps);
+    this.prediction = new Prediction(
+      () => this.landing,
+      [this.equationIdProperty, this.x0Property, this.y0Property, this.xEndProperty],
+    );
+  }
+
+  /** Whether Euler's final point lies above, on or below the exact solution at x_end. */
+  public get landing(): Landing {
+    const points = this.eulerPoints("euler");
+    const last = points[points.length - 1];
+    const exact = this.exactAt(this.xEndProperty.value);
+    const difference = (last?.[1] ?? exact) - exact;
+    const tolerance = 1e-9 * Math.max(1, Math.abs(exact));
+    return difference > tolerance ? "above" : difference < -tolerance ? "below" : "on";
   }
 
   /** The currently selected equation catalog entry. */
@@ -241,6 +266,7 @@ export class EulerModel implements TModel {
     this.equationIdProperty.reset();
     // Re-apply starts even when the equation id was already the default (no notify).
     this.applyEquationStart(this.equationIdProperty.value);
+    this.prediction.reset();
   }
 
   /**
@@ -275,6 +301,7 @@ export class EulerModel implements TModel {
     this.showRk4Property.dispose();
     this.showExactProperty.dispose();
     this.showFieldProperty.dispose();
+    this.prediction.dispose();
   }
 
   private applyEquationStart(id: string): void {

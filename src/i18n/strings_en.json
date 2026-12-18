@@ -37,7 +37,8 @@
         "improvedEuler": "Overlay the second-order Improved Euler (Heun) approximation for comparison.",
         "rk4": "Overlay the fourth-order Runge–Kutta (RK4) approximation for comparison.",
         "startPoint": "Drag on the graph or use the arrow keys to move the starting point (x₀, y₀).",
-        "xEnd": "Drag horizontally or use Left and Right arrow keys to move the right endpoint x_end of the integration interval."
+        "xEnd": "Drag horizontally or use Left and Right arrow keys to move the right endpoint x_end of the integration interval.",
+        "landing": "Predict where Euler’s last point will land against the exact solution. The exact curve and the errors appear once you answer."
       }
     },
     "growthModels": {
@@ -153,6 +154,16 @@
     "odeLogistic": "dP/dt = {{r}} P (1 − P/{{K}})   ⇒   P(t) = {{K}} / (1 + {{ratio}} e<sup>−{{r}} t</sup>)",
     "odeHarvesting": "dP/dt = {{r}} P (1 − P/{{K}}) − {{H}}",
     "equilibriumLabeled": "{{y}} ({{stability}})",
-    "growthDetails": "{{model}}: {{params}}. Equilibria: {{equilibria}}."
+    "growthDetails": "{{model}}: {{params}}. Equilibria: {{equilibria}}.",
+    "predictLanding": "At x_end, will Euler land above, on or below the exact solution?",
+    "above": "Above",
+    "on": "On it",
+    "below": "Below",
+    "landRight": "Right.",
+    "landWrong": "Not quite.",
+    "aboveAnswer": "Euler finishes above the exact solution.",
+    "onAnswer": "Euler lands on the exact solution.",
+    "belowAnswer": "Euler finishes below the exact solution.",
+    "gateExact": "Predict first: the exact solution and the errors appear once you answer."
   }
 }

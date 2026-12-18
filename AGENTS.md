@@ -35,6 +35,12 @@ Slope Fields (`slope-fields`) is a Calculus II simulation of first-order ODEs \(
 - **Euler step shortening:** the last step is shortened so \(x_N = x_\mathrm{end}\) exactly; `stepCount` is \(\lceil(x_\mathrm{end}-x_0)/h\rceil\).
 - **Harvesting threshold:** equilibria exist for \(H < rK/4\); one semistable at \(K/2\) when equal; none when \(H > rK/4\). The harvested curve is RK4 (`GROWTH_RK4_DIVISOR`); extinction time is interpolated at the first non-positive sample (search past \(t_\max\) up to `GROWTH_EXTINCTION_TIME_CAP` if needed).
 
+## Predict, then reveal
+
+Euler's Method asks whether Euler will finish above, on or below the exact solution at x_end. The exact curve, the exact column, the errors and the Exact checkbox wait behind the gate. A new equation, start or x_end asks again; a new step size does not.
+
+`src/common/model/Prediction.ts` (the commitment and its verdict, judged when made; listed properties re-arm it) and `src/common/GatedNode.ts` (hides the evidence, on screen and in the PDOM, behind a dashed placeholder of the same size) are shared by the math sims. Keep the copies identical apart from the Colors import, and copy a fix to every sim that has them.
+
 ## Compliance carve-outs
 
 None. This sim follows the template, the compliance audit and the skill probes without approved deviations.

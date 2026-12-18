@@ -10,6 +10,7 @@ import { Multilink, type ReadOnlyProperty } from "scenerystack/axon";
 import { localeProperty } from "scenerystack/joist";
 import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, HBox, Node, Text, VBox } from "scenerystack/scenery";
+import { GatedNode } from "../../common/GatedNode.js";
 import {
   button,
   type Choice,
@@ -38,7 +39,7 @@ import {
   X_END_MIN_GAP,
   X_END_STEP,
 } from "../../SlopeFieldsConstants.js";
-import { EULER_EQUATION_IDS, type EulerModel } from "../model/EulerModel.js";
+import { EULER_EQUATION_IDS, type EulerModel, landings } from "../model/EulerModel.js";
 
 const TABLE_FONT = "13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
@@ -85,7 +86,9 @@ export class EulerScreenView extends LessonView {
       model.showRk4Property,
       model.showExactProperty,
       model.showFieldProperty,
+      model.prediction.verdictProperty,
     ] as const;
+    const revealed = model.prediction.revealedProperty;
 
     const details = computed([...dependencies], () => {
       const h = model.stepSizeProperty.value;
@@ -101,7 +104,7 @@ export class EulerScreenView extends LessonView {
         n: `${n}`,
         point: xy,
       });
-      if (taken >= n && n > 0) {
+      if (taken >= n && n > 0 && revealed.value) {
         const err = model.globalError("euler");
         textValue += ` ${StringUtils.fillIn(strings.eulerDetailsErrorStringProperty.value, {
           error: format(err, 4),
@@ -188,6 +191,10 @@ export class EulerScreenView extends LessonView {
     );
 
     const exactCheckbox = checkbox(model.showExactProperty, strings.exactSolutionStringProperty);
+    // The exact solution answers the prediction, so it can be shown only once the student commits.
+    revealed.link((open) => {
+      exactCheckbox.enabled = open;
+    });
     const heunCheckbox = checkbox(
       model.showHeunProperty,
       strings.improvedEulerStringProperty,
@@ -214,6 +221,24 @@ export class EulerScreenView extends LessonView {
       halveButton.enabled = h > minPreset + 1e-12;
     });
 
+    const feedback = computed([...dependencies], () => {
+      const verdict = model.prediction.verdictProperty.value;
+      const answer = model.prediction.answeredAs;
+      if (verdict === null || answer === null) {
+        return "";
+      }
+      return `${verdict === "right" ? strings.landRightStringProperty.value : strings.landWrongStringProperty.value} ${
+        strings[`${answer}AnswerStringProperty`].value
+      }`;
+    });
+    const landingButtons = landings.map((landing) =>
+      button(
+        strings[`${landing}StringProperty`],
+        () => model.prediction.commit(landing),
+        a11y.helpText.landingStringProperty,
+      ),
+    );
+
     const controls = column(
       equationBox,
       text(strings.stepSizeStringProperty, 15, 290, true),
@@ -225,6 +250,9 @@ export class EulerScreenView extends LessonView {
       heunCheckbox,
       rk4Checkbox,
       fieldCheckbox,
+      richText(strings.predictLandingStringProperty, 14, 290, true, true),
+      row(...landingButtons),
+      richText(feedback, 13, 290, true, true),
     );
 
     this.tableBox = new GridBox({
@@ -248,8 +276,11 @@ export class EulerScreenView extends LessonView {
           spacing: 8,
           align: "left",
           children: [
-            text(readout, 14, 270),
-            text(heunRk4Readout, 13, 270),
+            new GatedNode(
+              column(text(readout, 14, 270), text(heunRk4Readout, 13, 270)),
+              revealed,
+              strings.gateExactStringProperty,
+            ),
             richText(strings.orderHintStringProperty, 12, 270, false, true),
           ],
         }),
@@ -404,7 +435,7 @@ export class EulerScreenView extends LessonView {
         format(x, 3),
         format(y, 4),
         Number.isFinite(slope) ? format(slope, 3) : "—",
-        Number.isFinite(exact) ? format(exact, 4) : "—",
+        !model.prediction.revealedProperty.value ? "?" : Number.isFinite(exact) ? format(exact, 4) : "—",
       ];
       cells.forEach((cell, col) => {
         this.tableBox.addChild(mono(cell, widths[col]).mutate({ layoutOptions: { column: col, row: rowIndex } }));
@@ -433,7 +464,7 @@ export class EulerScreenView extends LessonView {
       plot.layers.addChild(this.fieldNode);
     }
 
-    if (model.showExactProperty.value && eq.exact) {
+    if (model.showExactProperty.value && model.prediction.revealedProperty.value && eq.exact) {
       const exactFn = eq.exact(model.x0Property.value, model.y0Property.value);
       const count = 400;
       const exactPoints: Array<readonly [number, number]> = [];
