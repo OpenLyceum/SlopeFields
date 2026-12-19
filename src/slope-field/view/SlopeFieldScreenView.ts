@@ -99,8 +99,8 @@ export class SlopeFieldScreenView extends LessonView {
       const { x, y } = model.initialPointProperty.value;
       const leaves = solutionLeavesWindow(model.currentSolution, eq.domain);
       const windowNote = leaves
-        ? strings.solutionLeavesWindowStringProperty.value
-        : strings.solutionStaysInWindowStringProperty.value;
+        ? a11y.currentDetailsLeavesWindowStringProperty.value
+        : a11y.currentDetailsStaysInWindowStringProperty.value;
       return `${eq.latex}. (x₀, y₀) = (${format(x)}, ${format(y)}). ${windowNote}`;
     });
 
@@ -173,7 +173,7 @@ export class SlopeFieldScreenView extends LessonView {
       strings.keepCurveStringProperty,
       () => {
         model.keepCurve();
-        keepButton.addAccessibleContextResponse(strings.keepCurveResponseStringProperty);
+        keepButton.addAccessibleContextResponse(a11y.responses.keepCurveStringProperty);
       },
       a11y.helpText.keepCurveStringProperty,
     );
@@ -181,7 +181,7 @@ export class SlopeFieldScreenView extends LessonView {
       strings.clearCurvesStringProperty,
       () => {
         model.clearCurves();
-        clearButton.addAccessibleContextResponse(strings.clearCurvesResponseStringProperty);
+        clearButton.addAccessibleContextResponse(a11y.responses.clearCurvesStringProperty);
       },
       a11y.helpText.clearCurvesStringProperty,
     );
@@ -285,7 +285,7 @@ export class SlopeFieldScreenView extends LessonView {
     this.initialHandle = plot.handle({
       drag: (px, py) => clampPoint(plot.modelX(px), plot.modelY(py)),
       keyboard: {
-        name: strings.initialPointHandleStringProperty,
+        name: a11y.controls.initialPointHandleStringProperty,
         helpText: a11y.helpText.initialPointStringProperty,
         direction: "both",
         step: (dx, dy) => {

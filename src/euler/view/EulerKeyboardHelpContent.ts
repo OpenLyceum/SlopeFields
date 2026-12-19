@@ -15,14 +15,14 @@ import { StringManager } from "../../i18n/StringManager.js";
 
 export class EulerKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    const strings = StringManager.getInstance().getLessonStrings();
+    const a11y = StringManager.getInstance().getEulerA11yStrings();
     super(
       [
         new MoveDraggableItemsKeyboardHelpSection({
-          headingStringProperty: strings.moveStartPointStringProperty,
+          headingStringProperty: a11y.keyboardHelp.moveStartPointStringProperty,
         }),
         new MoveDraggableItemsKeyboardHelpSection({
-          headingStringProperty: strings.moveXEndStringProperty,
+          headingStringProperty: a11y.keyboardHelp.moveXEndStringProperty,
         }),
         new ComboBoxKeyboardHelpSection(),
       ],

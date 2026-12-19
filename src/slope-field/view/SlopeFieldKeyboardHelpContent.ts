@@ -16,11 +16,11 @@ import { StringManager } from "../../i18n/StringManager.js";
 
 export class SlopeFieldKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    const strings = StringManager.getInstance().getLessonStrings();
+    const a11y = StringManager.getInstance().getSlopeFieldA11yStrings();
     super(
       [
         new MoveDraggableItemsKeyboardHelpSection({
-          headingStringProperty: strings.moveInitialPointStringProperty,
+          headingStringProperty: a11y.keyboardHelp.moveInitialPointStringProperty,
         }),
         new SliderControlsKeyboardHelpSection(),
         new ComboBoxKeyboardHelpSection(),
