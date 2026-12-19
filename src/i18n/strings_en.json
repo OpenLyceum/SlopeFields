@@ -5,63 +5,6 @@
     "euler": "Euler's Method",
     "growthModels": "Growth Models"
   },
-  "a11y": {
-    "slopeField": {
-      "screenSummary": {
-        "playArea": "A slope field for a first-order differential equation, with the solution through the initial point and optional exact curve, equilibria, and isocline.",
-        "controlArea": "Choose an equation, toggle exact solution, equilibria, and isocline, adjust arrow density and length, and keep or clear solution curves. Reset All restores the starting state.",
-        "interactionHint": "Drag the initial point on the graph, or choose an equation and explore the slope field."
-      },
-      "helpText": {
-        "equation": "Choose a first-order differential equation y′ = f(x, y) from the library.",
-        "isocline": "Toggle the isocline curve along which the slope field has the constant slope c.",
-        "isoclineSlope": "Adjust the constant slope value c traced by the isocline overlay.",
-        "arrowsPerRow": "Adjust how many slope segments are drawn across each row and column of the grid.",
-        "keepCurve": "Pin the current solution curve on the graph to compare it with solutions through other initial points.",
-        "clearCurves": "Remove all pinned solution curves from the graph.",
-        "initialPoint": "Drag on the graph or use the arrow keys to move the initial point (x₀, y₀) and trace a new solution curve."
-      }
-    },
-    "euler": {
-      "screenSummary": {
-        "playArea": "A plot of Euler's method for a first-order differential equation, with the exact solution, optional Heun and RK4 overlays, and a slope field.",
-        "controlArea": "Choose an equation and step size, step or play through Euler's method, compare with Improved Euler and RK4, and toggle the exact curve and slope field. Reset All restores the starting state.",
-        "interactionHint": "Drag the starting point or the end-x handle, choose a step size, then step or play through Euler's method."
-      },
-      "helpText": {
-        "equation": "Choose a first-order differential equation to integrate numerically with Euler's method.",
-        "stepSize": "Choose the preset step size h used by Euler, Improved Euler (Heun), and RK4.",
-        "step": "Advance Euler's method by one tangent step of size h.",
-        "showAll": "Compute and plot all remaining Euler steps up to x_end immediately.",
-        "halveH": "Cut the step size h in half to compare how first-, second-, and fourth-order errors shrink.",
-        "improvedEuler": "Overlay the second-order Improved Euler (Heun) approximation for comparison.",
-        "rk4": "Overlay the fourth-order Runge–Kutta (RK4) approximation for comparison.",
-        "startPoint": "Drag on the graph or use the arrow keys to move the starting point (x₀, y₀).",
-        "xEnd": "Drag horizontally or use Left and Right arrow keys to move the right endpoint x_end of the integration interval.",
-        "landing": "Predict where Euler’s last point will land against the exact solution. The exact curve and the errors appear once you answer."
-      }
-    },
-    "growthModels": {
-      "screenSummary": {
-        "playArea": "A plot of population or temperature versus time for an autonomous growth model, with optional equilibria, direction field, and a phase line of f(y) versus y.",
-        "controlArea": "Choose a growth model, adjust its parameters, and toggle the phase line, equilibria, and direction field. Reset All restores logistic growth defaults.",
-        "interactionHint": "Choose a model, drag the initial value on the t = 0 axis, and explore equilibria on the phase line."
-      },
-      "helpText": {
-        "model": "Choose an autonomous differential equation model: exponential, Newton's cooling, logistic, or logistic with harvesting.",
-        "rate": "Adjust the intrinsic growth or cooling rate parameter r.",
-        "carryingCapacity": "Adjust the carrying capacity K, setting the upper equilibrium of logistic growth.",
-        "ambientTemperature": "Adjust the ambient temperature Ta toward which the temperature relaxes.",
-        "harvestRate": "Adjust the constant harvest rate H; exceeding rK/4 eliminates equilibria and drives the population to extinction.",
-        "initialValue": "Adjust the initial value at t = 0, also draggable directly on the t = 0 axis.",
-        "phaseLine": "Toggle the phase-line plot of f(y) versus y below the main graph showing equilibria and flow direction.",
-        "y0Handle": "Drag vertically along the t = 0 axis or use Up and Down arrow keys to change the initial value."
-      }
-    }
-  },
-  "preferences": {
-    "title": "Simulation"
-  },
   "lesson": {
     "equation": "Equation",
     "exactSolution": "Exact solution",
@@ -72,8 +15,6 @@
     "arrowLength": "Arrow length",
     "keepCurve": "Keep curve",
     "clearCurves": "Clear curves",
-    "initialPointHandle": "Initial point",
-    "moveInitialPoint": "Move initial point",
     "initialPointReadout": "(x₀, y₀) = ({{x}}, {{y}})",
     "slopeAtInitial": "y′(x₀) = {{slope}}",
     "equilibriumLabel": "y = {{c}}",
@@ -82,8 +23,6 @@
     "semistable": "semistable",
     "equilibriaNote": "Equilibria: {{list}}.",
     "noEquilibriaNote": "No equilibria for this equation.",
-    "solutionStaysInWindow": "The solution curve stays inside the viewing window.",
-    "solutionLeavesWindow": "The solution curve leaves the viewing window.",
     "stepSize": "Step size h",
     "step": "Step",
     "play": "Play",
@@ -94,10 +33,6 @@
     "improvedEuler": "Improved Euler (Heun)",
     "rk4": "RK4",
     "slopeField": "Slope field",
-    "startPointHandle": "Starting point",
-    "moveStartPoint": "Move starting point",
-    "xEndHandle": "End x",
-    "moveXEnd": "Move end x",
     "xEndReadout": "x_end = {{x}}",
     "tableN": "n",
     "tableX": "xₙ",
@@ -108,13 +43,6 @@
     "heunError": "Heun error: {{error}}",
     "rk4Error": "RK4 error: {{error}}",
     "orderHint": "Halving h roughly halves Euler's error (first order); Heun quarters it; RK4 divides it by about 16.",
-    "eulerDetails": "{{equation}}. h = {{h}}, steps {{taken}} of {{n}}, current {{point}}.",
-    "eulerDetailsError": "Error {{error}}.",
-    "keepCurveResponse": "Curve kept at the current initial point.",
-    "clearCurvesResponse": "Pinned curves cleared.",
-    "stepResponse": "Stepped. {{taken}} of {{n}} steps taken.",
-    "halveHResponse": "Step size halved to {{h}}.",
-    "extinctionContextResponse": "No equilibria: harvesting faster than rK/4 = {{value}} drives the population to extinction.",
     "model": "Model",
     "exponentialGrowth": "Exponential growth / decay",
     "newtonsCooling": "Newton's law of cooling",
@@ -131,8 +59,6 @@
     "timeMax": "t max",
     "phaseLine": "Phase line",
     "directionField": "Direction field",
-    "y0Handle": "Initial value",
-    "moveY0": "Move initial value",
     "y0Readout": "y₀ = {{y}}",
     "p0Readout": "P₀ = {{y}}",
     "t0Readout": "T₀ = {{y}}",
@@ -154,7 +80,6 @@
     "odeLogistic": "dP/dt = {{r}} P (1 − P/{{K}})   ⇒   P(t) = {{K}} / (1 + {{ratio}} e<sup>−{{r}} t</sup>)",
     "odeHarvesting": "dP/dt = {{r}} P (1 − P/{{K}}) − {{H}}",
     "equilibriumLabeled": "{{y}} ({{stability}})",
-    "growthDetails": "{{model}}: {{params}}. Equilibria: {{equilibria}}.",
     "predictLanding": "At x_end, will Euler land above, on or below the exact solution?",
     "above": "Above",
     "on": "On it",
@@ -165,5 +90,98 @@
     "onAnswer": "Euler lands on the exact solution.",
     "belowAnswer": "Euler finishes below the exact solution.",
     "gateExact": "Predict first: the exact solution and the errors appear once you answer."
+  },
+  "a11y": {
+    "slopeField": {
+      "screenSummary": {
+        "playArea": "A slope field for a first-order differential equation, with the solution through the initial point and optional exact curve, equilibria, and isocline.",
+        "controlArea": "Choose an equation, toggle exact solution, equilibria, and isocline, adjust arrow density and length, and keep or clear solution curves. Reset All restores the starting state.",
+        "interactionHint": "Drag the initial point on the graph, or choose an equation and explore the slope field."
+      },
+      "helpText": {
+        "equation": "Choose a first-order differential equation y′ = f(x, y) from the library.",
+        "isocline": "Toggle the isocline curve along which the slope field has the constant slope c.",
+        "isoclineSlope": "Adjust the constant slope value c traced by the isocline overlay.",
+        "arrowsPerRow": "Adjust how many slope segments are drawn across each row and column of the grid.",
+        "keepCurve": "Pin the current solution curve on the graph to compare it with solutions through other initial points.",
+        "clearCurves": "Remove all pinned solution curves from the graph.",
+        "initialPoint": "Drag on the graph or use the arrow keys to move the initial point (x₀, y₀) and trace a new solution curve."
+      },
+      "controls": {
+        "initialPointHandle": "Initial point"
+      },
+      "keyboardHelp": {
+        "moveInitialPoint": "Move initial point"
+      },
+      "currentDetailsStaysInWindow": "The solution curve stays inside the viewing window.",
+      "currentDetailsLeavesWindow": "The solution curve leaves the viewing window.",
+      "responses": {
+        "keepCurve": "Curve kept at the current initial point.",
+        "clearCurves": "Pinned curves cleared."
+      }
+    },
+    "euler": {
+      "screenSummary": {
+        "playArea": "A plot of Euler's method for a first-order differential equation, with the exact solution, optional Heun and RK4 overlays, and a slope field.",
+        "controlArea": "Choose an equation and step size, step or play through Euler's method, compare with Improved Euler and RK4, and toggle the exact curve and slope field. Reset All restores the starting state.",
+        "interactionHint": "Drag the starting point or the end-x handle, choose a step size, then step or play through Euler's method."
+      },
+      "helpText": {
+        "equation": "Choose a first-order differential equation to integrate numerically with Euler's method.",
+        "stepSize": "Choose the preset step size h used by Euler, Improved Euler (Heun), and RK4.",
+        "step": "Advance Euler's method by one tangent step of size h.",
+        "showAll": "Compute and plot all remaining Euler steps up to x_end immediately.",
+        "halveH": "Cut the step size h in half to compare how first-, second-, and fourth-order errors shrink.",
+        "improvedEuler": "Overlay the second-order Improved Euler (Heun) approximation for comparison.",
+        "rk4": "Overlay the fourth-order Runge–Kutta (RK4) approximation for comparison.",
+        "startPoint": "Drag on the graph or use the arrow keys to move the starting point (x₀, y₀).",
+        "xEnd": "Drag horizontally or use Left and Right arrow keys to move the right endpoint x_end of the integration interval.",
+        "landing": "Predict where Euler’s last point will land against the exact solution. The exact curve and the errors appear once you answer."
+      },
+      "controls": {
+        "startPointHandle": "Starting point",
+        "xEndHandle": "End x"
+      },
+      "keyboardHelp": {
+        "moveStartPoint": "Move starting point",
+        "moveXEnd": "Move end x"
+      },
+      "currentDetails": "{{equation}}. h = {{h}}, steps {{taken}} of {{n}}, current {{point}}.",
+      "currentDetailsError": "Error {{error}}.",
+      "responses": {
+        "step": "Stepped. {{taken}} of {{n}} steps taken.",
+        "halveH": "Step size halved to {{h}}."
+      }
+    },
+    "growthModels": {
+      "screenSummary": {
+        "playArea": "A plot of population or temperature versus time for an autonomous growth model, with optional equilibria, direction field, and a phase line of f(y) versus y.",
+        "controlArea": "Choose a growth model, adjust its parameters, and toggle the phase line, equilibria, and direction field. Reset All restores logistic growth defaults.",
+        "interactionHint": "Choose a model, drag the initial value on the t = 0 axis, and explore equilibria on the phase line."
+      },
+      "helpText": {
+        "model": "Choose an autonomous differential equation model: exponential, Newton's cooling, logistic, or logistic with harvesting.",
+        "rate": "Adjust the intrinsic growth or cooling rate parameter r.",
+        "carryingCapacity": "Adjust the carrying capacity K, setting the upper equilibrium of logistic growth.",
+        "ambientTemperature": "Adjust the ambient temperature Ta toward which the temperature relaxes.",
+        "harvestRate": "Adjust the constant harvest rate H; exceeding rK/4 eliminates equilibria and drives the population to extinction.",
+        "initialValue": "Adjust the initial value at t = 0, also draggable directly on the t = 0 axis.",
+        "phaseLine": "Toggle the phase-line plot of f(y) versus y below the main graph showing equilibria and flow direction.",
+        "y0Handle": "Drag vertically along the t = 0 axis or use Up and Down arrow keys to change the initial value."
+      },
+      "controls": {
+        "y0Handle": "Initial value"
+      },
+      "keyboardHelp": {
+        "moveY0": "Move initial value"
+      },
+      "responses": {
+        "extinction": "No equilibria: harvesting faster than rK/4 = {{value}} drives the population to extinction."
+      },
+      "currentDetails": "{{model}}: {{params}}. Equilibria: {{equilibria}}."
+    }
+  },
+  "preferences": {
+    "title": "Simulation"
   }
 }

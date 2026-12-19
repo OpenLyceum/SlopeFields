@@ -97,7 +97,7 @@ export class EulerScreenView extends LessonView {
       const points = model.eulerPoints("euler");
       const current = points[Math.min(taken, points.length - 1)];
       const xy = current === undefined ? "—" : `(${format(current[0])}, ${format(current[1])})`;
-      let textValue = StringUtils.fillIn(strings.eulerDetailsStringProperty.value, {
+      let textValue = StringUtils.fillIn(a11y.currentDetailsStringProperty.value, {
         equation: model.equation.latex,
         h: format(h, 2),
         taken: `${taken}`,
@@ -106,7 +106,7 @@ export class EulerScreenView extends LessonView {
       });
       if (taken >= n && n > 0 && revealed.value) {
         const err = model.globalError("euler");
-        textValue += ` ${StringUtils.fillIn(strings.eulerDetailsErrorStringProperty.value, {
+        textValue += ` ${StringUtils.fillIn(a11y.currentDetailsErrorStringProperty.value, {
           error: format(err, 4),
         })}`;
       }
@@ -153,7 +153,7 @@ export class EulerScreenView extends LessonView {
       () => {
         model.stepForward();
         stepButton.addAccessibleContextResponse(
-          StringUtils.fillIn(strings.stepResponseStringProperty.value, {
+          StringUtils.fillIn(a11y.responses.stepStringProperty.value, {
             taken: `${model.stepsTakenProperty.value}`,
             n: `${model.totalSteps}`,
           }),
@@ -182,7 +182,7 @@ export class EulerScreenView extends LessonView {
       () => {
         model.halveStep();
         halveButton.addAccessibleContextResponse(
-          StringUtils.fillIn(strings.halveHResponseStringProperty.value, {
+          StringUtils.fillIn(a11y.responses.halveHStringProperty.value, {
             h: format(model.stepSizeProperty.value, 2),
           }),
         );
@@ -313,7 +313,7 @@ export class EulerScreenView extends LessonView {
     this.startHandle = plot.handle({
       drag: (px, py) => clampStart(plot.modelX(px), plot.modelY(py)),
       keyboard: {
-        name: strings.startPointHandleStringProperty,
+        name: a11y.controls.startPointHandleStringProperty,
         helpText: a11y.helpText.startPointStringProperty,
         direction: "both",
         step: (dx, dy) => {
@@ -335,7 +335,7 @@ export class EulerScreenView extends LessonView {
       cursor: "ew-resize",
       drag: (px) => clampXEnd(plot.modelX(px)),
       keyboard: {
-        name: strings.xEndHandleStringProperty,
+        name: a11y.controls.xEndHandleStringProperty,
         helpText: a11y.helpText.xEndStringProperty,
         direction: "leftRight",
         step: (dx) => clampXEnd(model.xEndProperty.value + dx * X_END_STEP),

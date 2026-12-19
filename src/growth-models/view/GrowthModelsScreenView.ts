@@ -231,7 +231,7 @@ export class GrowthModelsScreenView extends LessonView {
       if (above && !extinctionAnnounced) {
         extinctionAnnounced = true;
         modelBox.addAccessibleContextResponse(
-          StringUtils.fillIn(strings.extinctionContextResponseStringProperty.value, {
+          StringUtils.fillIn(a11y.responses.extinctionStringProperty.value, {
             value: format(criticalHarvest(model.parameters)),
           }),
         );
@@ -283,7 +283,7 @@ export class GrowthModelsScreenView extends LessonView {
       cursor: "ns-resize",
       drag: (_px, py) => clampY0(plot.modelY(py)),
       keyboard: {
-        name: strings.y0HandleStringProperty,
+        name: a11y.controls.y0HandleStringProperty,
         helpText: a11y.helpText.y0HandleStringProperty,
         direction: "upDown",
         step: (_dx, dy) => {
@@ -457,6 +457,7 @@ export class GrowthModelsScreenView extends LessonView {
 
   /** Static so the `details` Property can be built before `super()`. */
   private static describe(model: GrowthModelsModel): string {
+    const a11y = StringManager.getInstance().getGrowthModelsA11yStrings();
     const strings = StringManager.getInstance().getLessonStrings();
     const id = model.modelId;
     const params: string[] = [`r = ${format(model.rProperty.value)}`];
@@ -488,7 +489,7 @@ export class GrowthModelsScreenView extends LessonView {
             )
             .join("; ");
 
-    const details = StringUtils.fillIn(strings.growthDetailsStringProperty.value, {
+    const details = StringUtils.fillIn(a11y.currentDetailsStringProperty.value, {
       model: modelDisplayName(id, strings),
       params: params.join(", "),
       equilibria: eqText,

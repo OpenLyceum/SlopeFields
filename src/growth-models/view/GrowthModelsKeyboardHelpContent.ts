@@ -16,11 +16,11 @@ import { StringManager } from "../../i18n/StringManager.js";
 
 export class GrowthModelsKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
   public constructor() {
-    const strings = StringManager.getInstance().getLessonStrings();
+    const a11y = StringManager.getInstance().getGrowthModelsA11yStrings();
     super(
       [
         new MoveDraggableItemsKeyboardHelpSection({
-          headingStringProperty: strings.moveY0StringProperty,
+          headingStringProperty: a11y.keyboardHelp.moveY0StringProperty,
         }),
         new SliderControlsKeyboardHelpSection(),
         new ComboBoxKeyboardHelpSection(),
