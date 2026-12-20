@@ -9,12 +9,23 @@
  * tests below using forceGC().
  */
 
-import { StringProperty } from "scenerystack/axon";
+import { BooleanProperty, StringProperty } from "scenerystack/axon";
+import { Rectangle } from "scenerystack/scenery";
+import { describe, it } from "vitest";
+import { GatedNode } from "../src/common/GatedNode.js";
 import { Plot } from "../src/common/LessonView.js";
+import { Prediction } from "../src/common/model/Prediction.js";
 import { EulerModel } from "../src/euler/model/EulerModel.js";
 import { GrowthModelsModel } from "../src/growth-models/model/GrowthModelsModel.js";
+import SlopeFieldsColors from "../src/SlopeFieldsColors.js";
 import { SlopeFieldModel } from "../src/slope-field/model/SlopeFieldModel.js";
-import { describeDisposalLeaks } from "./helpers/memoryLeak.js";
+import { describeDisposalLeaks, expectNoListenerGrowth } from "./helpers/memoryLeak.js";
+
+/** Outlive every Prediction / GatedNode instance, as scene and localized Properties do in the sim. */
+const predictionRearmProperty = new BooleanProperty(false);
+const gatedRevealedProperty = new BooleanProperty(false);
+const gatedMessageProperty = new StringProperty("Commit to a prediction first.");
+const gatedEvidenceNode = new Rectangle(0, 0, 120, 40);
 
 describeDisposalLeaks([
   { name: "SlopeFieldModel", create: () => new SlopeFieldModel() },
@@ -30,4 +41,31 @@ describeDisposalLeaks([
         keyboard: { name: new StringProperty("handle"), step: () => undefined },
       }),
   },
+  {
+    name: "Prediction",
+    create: () => new Prediction(() => "increasing", [predictionRearmProperty]),
+    keepAlive: () => [predictionRearmProperty],
+  },
+  {
+    name: "GatedNode",
+    create: () => new GatedNode(gatedEvidenceNode, gatedRevealedProperty, gatedMessageProperty),
+    keepAlive: () => [gatedEvidenceNode, gatedRevealedProperty, gatedMessageProperty],
+  },
 ]);
+
+describe("GatedNode listener cleanup", () => {
+  it("disposes internal placeholder, label, and border listeners on shared Properties", async () => {
+    await expectNoListenerGrowth(
+      [
+        gatedRevealedProperty,
+        gatedMessageProperty,
+        SlopeFieldsColors.textColorProperty,
+        gatedEvidenceNode.boundsProperty,
+      ],
+      () => {
+        const node = new GatedNode(gatedEvidenceNode, gatedRevealedProperty, gatedMessageProperty);
+        node.dispose();
+      },
+    );
+  });
+});
