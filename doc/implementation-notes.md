@@ -1,90 +1,67 @@
-# Implementation notes — Slope Fields
+# Slope Fields — Implementation Notes
 
-Developer-facing architecture notes for `slope-fields`.
+How the three ODE screens share pure solver modules and the Calculus lesson shell, batch direction
+fields into a single `Path`, and gate Euler's analytical comparison behind a prediction. Equations,
+ranges and defaults are in [model.md](./model.md).
 
 ## Architecture
 
-Three screens under `src/slope-field/`, `src/euler/`, and `src/growth-models/`. Models own
-state and `step` / `reset`; views observe Properties and never integrate physics beyond
-reading model outputs or invoking the shared pure solvers.
+| Folder | Screen | Model | View |
+|---|---|---|---|
+| `src/slope-field/` | Slope Field | `SlopeFieldModel` | `SlopeFieldScreenView` |
+| `src/euler/` | Euler's Method | `EulerModel` | `EulerScreenView` |
+| `src/growth-models/` | Growth Models | `GrowthModelsModel` | `GrowthModelsScreenView` |
 
-- Entry point: `src/main.ts` imports `./brand.js` first (`main → brand → splash → assert → init`),
-  registers `SlopeFieldScreen`, `EulerScreen`, and `GrowthModelsScreen`, and wires Visual
-  (Projector Mode, Interactive Highlights), Simulation (`SlopeFieldsPreferencesNode`), and
-  Language (dynamic locale) preferences.
-- Theme, constants, and strings: `src/SlopeFieldsColors.ts`, `src/SlopeFieldsConstants.ts`,
-  `src/SlopeFieldsNamespace.ts`, and `src/i18n/StringManager.ts` (English, Spanish, French).
-- Preferences shell: `src/preferences/SlopeFieldsPreferencesModel.ts`,
-  `src/preferences/SlopeFieldsPreferencesNode.ts`, and
-  `src/preferences/slopeFieldsQueryParameters.ts` (simulation tab wired; no sim-specific
-  preferences or public query parameters yet).
+- `src/common/model/EquationLibrary.ts`: 8-ODE catalog (formulas, closed forms, equilibria, windows)
+  and marching-squares isocline extractor (`f(x, y) = c`).
+- `src/common/model/odeSolvers.ts`: fixed-step Euler, Heun and RK4, end-shortened `integrate`, and
+  bidirectional RK4 `traceSolution`.
+- `src/common/model/GrowthModels.ts`: exponential, Newton cooling, logistic and constant-harvesting
+  rate laws, equilibria, closed forms and characteristic times.
+- `src/common/SlopeFieldNode.ts`: single-`Path` direction-field renderer shared across screens.
+- `src/common/LessonView.ts`, `GatedNode.ts` and `model/Prediction.ts`: shared Calculus lesson
+  scaffold, evidence gate and commitment helper kept in sync with `LimitExplorer`,
+  `MeanValueTheorem`, `RiemannSumBuilder` and `RelatedRates`.
 
-### Screen and shared modules
+## Key design decisions
 
-- `src/slope-field/`: `SlopeFieldScreen.ts`, `model/SlopeFieldModel.ts`, `view/SlopeFieldScreenView.ts`, `view/SlopeFieldKeyboardHelpContent.ts`
-- `src/euler/`: `EulerScreen.ts`, `model/EulerModel.ts`, `view/EulerScreenView.ts`, `view/EulerKeyboardHelpContent.ts`
-- `src/growth-models/`: `GrowthModelsScreen.ts`, `model/GrowthModelsModel.ts`, `view/GrowthModelsScreenView.ts`, `view/GrowthModelsKeyboardHelpContent.ts`
-- `src/common/model/`: `EquationLibrary.ts` (ODE catalog + marching-squares isoclines), `odeSolvers.ts` (Euler, Heun, RK4, `integrate`, `traceSolution`), `GrowthModels.ts` (autonomous rates, equilibria, closed forms, characteristic times)
-- `src/common/`: `LessonView.ts`, `SlopeFieldNode.ts`, `SlopeFieldsScreenSummaryContent.ts`, `SlopeFieldsPanel.ts`, `SlopeFieldsButtonOptions.ts`, `SlopeFieldsScreenIcons.ts`
+- **Single-`Path` direction field (`SlopeFieldNode`).** At `31 × 31` density a field has nearly
+  1000 segments; building one Scenery `Line` per cell would bloat scene-graph bounds and GC on
+  every slider drag. `SlopeFieldNode.update(...)` builds one combined `Shape` in view-space
+  coordinates (so unequal `x`/`y` pixel scales still produce equal-length segments) and clamps
+  `|f| > HUGE_SLOPE` to vertical ticks.
+- **Predict-then-reveal on Euler's Method (`Prediction` + `GatedNode`).** `EulerModel` asks whether
+  Euler lands `above`, `on` or `below` `y_exact(x_end)` before revealing the Exact checkbox, exact
+  curve, exact table column and global error readouts. Changing the equation, `(x₀, y₀)` or `x_end`
+  re-arms the prediction; changing step size `h` or toggling Heun/RK4 leaves the gate open so
+  students can watch error halve/quarter with `h`.
+- **Single-branch exact overlays and numerical harvesting extinction.** On Slope Field, closed-form
+  overlays stop at vertical asymptotes (e.g. logistic blow-up for `y₀ < 0`) so only the branch
+  through `(x₀, y₀)` is drawn. On Growth Models, logistic harvesting has no unified elementary
+  closed form across `H ≶ rK/4`, so `GrowthModelsModel` integrates with RK4 (`h = t_max / 600`),
+  clips at `y = 0`, and searches out to `t = 200` (`GROWTH_EXTINCTION_TIME_CAP`) to report finite
+  extinction times beyond the plotted window.
+- **`LessonView.ts`, `Prediction.ts` and `GatedNode.ts` stay synced across the five Calculus sims.**
+  Edit in one repo and propagate to the other four.
 
-### LessonView (shared with Calculus I)
+## Redraw and accessibility
 
-`src/common/LessonView.ts` is the canonical lesson scaffold shared file-for-file with Limit
-Explorer, Mean Value Theorem, Riemann Sum Builder, and Related Rates (sim-prefix imports
-only). It owns the titled layout (plot left, panel right, notes under the plot), control
-factories, `Plot` / `PlotHandle`, screen-summary wiring via
-`src/common/SlopeFieldsScreenSummaryContent.ts`, and `pdomOrder` via `finish()`. **Do not
-edit it only in this repo** — change one copy and propagate.
+- Screen views rebuild `plot.layers` inside a single `Multilink` (`setDomain` no-ops when domain,
+  ticks and locale are unchanged; `SlopeFieldNode` and `PlotHandle` instances persist across
+  `plot.clear()`). Growth Models mounts a second `Plot` below the notes for the autonomous `f(y)`
+  phase line.
+- `SlopeFieldsScreenSummaryContent` announces live ODE state, solver errors, equilibria and
+  prediction verdicts; `PlotHandle` supports arrow/WASD keys (`shiftDragDelta: 0.25`), and
+  Keep/Clear/Step/Halve `h` plus harvesting extinction emit accessible context responses.
 
-### SlopeFieldNode
+## Testing
 
-`src/common/SlopeFieldNode.ts` draws the entire field as **one** `Path` Shape (no
-per-segment nodes). `update(plot, f, domain, density, scale)` rebuilds that Shape: a
-`density × rows` grid of cell centers, each a short segment in the view-space direction of
-\((1, f)\) so unequal \(x\)/\(y\) pixel scales still look right. Huge \(|f|\) (`> HUGE_SLOPE`)
-draws a vertical tick.
-
-### Redraw strategy
-
-Each screen view Multilinks model Properties (and `localeProperty`) to a private `redraw()`:
-
-1. `plot.setDomain(...)` (no-op when the domain / ticks / locale key is unchanged).
-2. Detach the reusable `SlopeFieldNode` if present, `plot.clear()` the drawing layer (handles persist).
-3. Rebuild field / curves / overlays / labels into `plot.layers`.
-4. `handle.place(...)` for grab points.
-
-Euler rebuilds its step `GridBox` on the same path. Growth Models rebuilds parameter sliders
-when the model id changes, and redraws a second `Plot` for the phase line under the notes.
-
-## Accessibility
-
-- **Screen summaries:** `src/common/SlopeFieldsScreenSummaryContent.ts` is instantiated by
-  `LessonView` for all three screens with per-screen play-area, control-area, interaction-hint,
-  and live `currentDetailsContent` `DerivedProperty` strings.
-- **PDOM order:** `LessonView.finish` wraps `[this.plot, controls, notes, resetButton]` in a
-  child `Node` with `pdomOrder` (never setting `pdomOrder` on `ScreenView`).
-- **Keyboard dragging and help:** `PlotHandle` supports arrow/WASD keys with Shift fine steps
-  (`shiftDragDelta: 0.25`). Per-screen `*KeyboardHelpContent` classes document moving the
-  initial point (Slope Field), start point and \(x_\mathrm{end}\) handle (Euler), and \(y_0\)
-  handle (Growth Models), alongside combo-box, slider, and basic-action sections. Actions
-  such as Keep / Clear / Step / Halve \(h\) and the harvesting extinction warning emit
-  accessible context responses.
-
-## Disposal
-
-- `SlopeFieldModel.dispose()`, `EulerModel.dispose()`, and `GrowthModelsModel.dispose()`
-  dispose every owned Property (and `pinnedCurves` on `SlopeFieldModel`).
-- `PlotHandle` inside `src/common/LessonView.ts` is file-private and listed under Compliance
-  carve-outs in `AGENTS.md`.
-
-## Testing and tooling
-
-Requires Node `>=26`, TypeScript 7, Biome, Knip, and dependency-cruiser.
-
-- Model and view unit tests: `tests/equationLibrary.test.ts`, `tests/odeSolvers.test.ts`,
-  `tests/slopeField.test.ts`, `tests/euler.test.ts`, `tests/growthModels.test.ts`,
-  `tests/growthModelsScreen.test.ts`, `tests/screenViews.test.ts`.
-- Disposal regression: `tests/memory-leak.test.ts` (`describeDisposalLeaks` for all three screen models).
-- Browser, soak, and fuzz tests: `tests/browser/keyboard.spec.ts`,
-  `tests/soak/headless.soak.ts`, `tests/soak/browser.spec.ts`, `tests/fuzz/fuzz.spec.ts`.
-- Guard tests: `tests/architecture.node-test.ts`, `tests/biome-plugins.node-test.ts`.
+- `tests/equationLibrary.test.ts` and `tests/odeSolvers.test.ts` — closed forms vs derivatives,
+  marching-squares isoclines, and Euler/Heun/RK4 convergence orders and end-step shortening.
+- `tests/slopeField.test.ts`, `tests/euler.test.ts`, `tests/growthModels.test.ts`,
+  `tests/growthModelsScreen.test.ts` and `tests/prediction.test.ts` — pinned curves, single-branch
+  exact overlays, Euler prediction gating, harvesting bifurcation (`H ≶ rK/4`) and extinction time.
+- `tests/screenViews.test.ts` and `tests/memory-leak.test.ts` — constructs all three `ScreenView`s
+  and checks WeakRef/GC disposal on all three screen models.
+- `tests/browser/keyboard.spec.ts` (`npm run test:browser`) — Playwright keyboard and PDOM checks
+  across all three screens.

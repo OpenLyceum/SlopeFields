@@ -1,6 +1,7 @@
 # Model — Slope Fields
 
-Educator-facing description of what this simulation models.
+Educator-facing description of what this simulation models. Architecture and design choices are in
+[implementation-notes.md](./implementation-notes.md).
 
 ## Overview
 
@@ -96,6 +97,12 @@ Equations with a closed form only. Default \(y' = y\), \(h = 0.2\), from \((0,1)
 \(x_\mathrm{end}=1\). Preset step sizes \(\{0.8,0.4,0.2,0.1,0.05\}\); Halve \(h\) snaps to the
 next smaller preset. Global error is \(|y_N - y_\mathrm{exact}(x_\mathrm{end})|\).
 
+**Predict, then reveal:** before comparing against the analytical solution, Euler's Method asks
+whether Euler will finish **above**, **on** or **below** \(y_\mathrm{exact}(x_\mathrm{end})\). The
+exact curve, the Exact checkbox, the exact column of the step table and the global error readouts
+stay hidden until the student commits; changing the equation, initial point or \(x_\mathrm{end}\)
+asks again, whereas changing step size \(h\) keeps them open so convergence can be observed.
+
 ### Growth Models
 
 Default logistic. Switching models restores that model's parameter defaults; Reset All
@@ -106,9 +113,16 @@ Harvesting can also lead to extinction at or below the critical harvest rate whe
 initial population is below the lower equilibrium. The screen reports the estimated
 extinction time when it lies within the plotted time range.
 
-## Simplifications
+## Simplifications and assumptions
 
 - Planar autonomous / non-autonomous first-order ODEs only (no systems, no higher order).
 - Fixed-step integrators; no adaptive step-size control.
 - Solution traces are clipped by an expanded viewing window rather than analytic domain analysis.
 - Harvesting closed form is omitted; `GrowthModelsModel` integrates it numerically with RK4 and searches past \(t_\max\) (up to \(t = 200\)) when estimating extinction time.
+
+## References
+
+- No external dataset. Direction fields, Euler/Heun/RK4 methods, autonomous phase lines and
+  logistic harvesting as in an introductory ODE or Calculus II course, e.g. OpenStax *Calculus
+  Volume 2*, Ch. 4 (*Differential Equations*) and Paul Blanchard, Robert L. Devaney & Glen R. Hall,
+  *Differential Equations*, Ch. 1.

@@ -47,7 +47,7 @@ None. This sim follows the template, the compliance audit and the skill probes w
 
 ## Testing
 
-See the shared Vitest setup (`vitest.config.ts`, `tests/setup.ts`) and `tests/memory-leak.test.ts` for disposal coverage. Model tests live under `tests/`; browser specs under `tests/browser/`.
+Unit suites in `tests/` cover `EquationLibrary`, `odeSolvers`, all three screen models, `ScreenView` construction (`tests/screenViews.test.ts`), `Prediction` (`tests/prediction.test.ts`) and disposal (`tests/memory-leak.test.ts`); browser keyboard/PDOM checks live in `tests/browser/keyboard.spec.ts`. Details in [`doc/implementation-notes.md`](doc/implementation-notes.md).
 
 ## Accessibility
 
