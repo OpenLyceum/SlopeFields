@@ -14,6 +14,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createEulerIcon } from "../common/SlopeFieldsScreenIcons.js";
+import type { SlopeFieldsPreferencesModel } from "../preferences/SlopeFieldsPreferencesModel.js";
 import SlopeFieldsColors from "../SlopeFieldsColors.js";
 import { EulerModel } from "./model/EulerModel.js";
 import { EulerKeyboardHelpContent } from "./view/EulerKeyboardHelpContent.js";
@@ -23,10 +24,10 @@ import { EulerScreenView } from "./view/EulerScreenView.js";
 type EulerScreenOptions = ScreenOptions & { tandem: Tandem };
 
 export class EulerScreen extends Screen<EulerModel, EulerScreenView> {
-  public constructor(options: EulerScreenOptions) {
+  public constructor(preferences: SlopeFieldsPreferencesModel, options: EulerScreenOptions) {
     super(
       () => new EulerModel(),
-      (model) => new EulerScreenView(model),
+      (model) => new EulerScreenView(model, preferences),
       optionize<EulerScreenOptions, EmptySelfOptions, ScreenOptions>()(
         {
           backgroundColorProperty: SlopeFieldsColors.backgroundColorProperty,

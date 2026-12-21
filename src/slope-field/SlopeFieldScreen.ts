@@ -14,6 +14,7 @@ import type { ScreenOptions } from "scenerystack/sim";
 import { Screen } from "scenerystack/sim";
 import type { Tandem } from "scenerystack/tandem";
 import { createSlopeFieldIcon } from "../common/SlopeFieldsScreenIcons.js";
+import slopeFieldsQueryParameters from "../preferences/slopeFieldsQueryParameters.js";
 import SlopeFieldsColors from "../SlopeFieldsColors.js";
 import { SlopeFieldModel } from "./model/SlopeFieldModel.js";
 import { SlopeFieldKeyboardHelpContent } from "./view/SlopeFieldKeyboardHelpContent.js";
@@ -26,7 +27,7 @@ export class SlopeFieldScreen extends Screen<SlopeFieldModel, SlopeFieldScreenVi
   public constructor(options: SlopeFieldScreenOptions) {
     super(
       // Model factory — called once when the screen is first shown
-      () => new SlopeFieldModel(),
+      () => new SlopeFieldModel(slopeFieldsQueryParameters.equation ?? undefined),
       // View factory — receives the model instance
       (model) => new SlopeFieldScreenView(model),
       optionize<SlopeFieldScreenOptions, EmptySelfOptions, ScreenOptions>()(

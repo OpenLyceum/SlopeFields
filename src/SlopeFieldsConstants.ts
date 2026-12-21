@@ -52,6 +52,9 @@ export const INITIAL_POINT_DEFAULT = new Vector2(0, 0.5);
 /** Keyboard / nudge step for the initial-point handle (model units). */
 export const INITIAL_POINT_STEP = 0.1;
 
+/** Equation the Slope Field screen opens on (default of the `equation` query parameter). */
+export const SLOPE_FIELD_EQUATION_DEFAULT = "logistic";
+
 /** Arrows per row on the slope-field grid (odd integers 9…31). */
 export const DENSITY_RANGE = new Range(9, 31);
 export const DENSITY_DEFAULT = 21;
@@ -190,6 +193,7 @@ SlopeFieldsNamespace.register("SlopeFieldsConstants", {
   LAYOUT,
   INITIAL_POINT_DEFAULT,
   INITIAL_POINT_STEP,
+  SLOPE_FIELD_EQUATION_DEFAULT,
   DENSITY_RANGE,
   DENSITY_DEFAULT,
   SEGMENT_SCALE_RANGE,

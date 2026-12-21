@@ -41,6 +41,10 @@ Euler's Method asks whether Euler will finish above, on or below the exact solut
 
 `src/common/model/Prediction.ts` (the commitment and its verdict, judged when made; listed properties re-arm it) and `src/common/GatedNode.ts` (hides the evidence, on screen and in the PDOM, behind a dashed placeholder of the same size) are shared by the math sims. Keep the copies identical apart from the Colors import, and copy a fix to every sim that has them.
 
+## Query parameters and preferences
+
+`?equation=<id>` picks the Slope Field screen's startup equation (startup-only, read by `SlopeFieldScreen`). `?predictFirst=false` seeds the Preferences → Simulation checkbox `predictFirstProperty`; `EulerScreenView` ORs it into the prediction's `revealedProperty`, so turning it off opens the gate and hides the predict prompt. Details in [`doc/implementation-notes.md`](doc/implementation-notes.md).
+
 ## Compliance carve-outs
 
 None. This sim follows the template, the compliance audit and the skill probes without approved deviations.

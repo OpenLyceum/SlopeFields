@@ -182,6 +182,7 @@
     }
   },
   "preferences": {
-    "title": "Simulación"
+    "title": "Simulación",
+    "predictFirst": "Pedir una predicción antes de mostrar la solución exacta (método de Euler)"
   }
 }

@@ -25,6 +25,7 @@ import {
   MAX_PINNED_CURVES,
   SEGMENT_SCALE_DEFAULT,
   SEGMENT_SCALE_RANGE,
+  SLOPE_FIELD_EQUATION_DEFAULT,
 } from "../../SlopeFieldsConstants.js";
 
 /** A saved initial condition for a pinned solution curve. */
@@ -46,8 +47,12 @@ export class SlopeFieldModel implements TModel {
   public readonly showExactProperty: BooleanProperty;
   public readonly pinnedCurves: ObservableArray<PinnedCurve>;
 
-  public constructor() {
-    this.equationIdProperty = new StringProperty("logistic", {
+  /**
+   * @param initialEquationId - equation shown at startup and restored by Reset All
+   *   (the `equation` query parameter in the running sim)
+   */
+  public constructor(initialEquationId: string = SLOPE_FIELD_EQUATION_DEFAULT) {
+    this.equationIdProperty = new StringProperty(initialEquationId, {
       validValues: EQUATION_IDS,
     });
     // reentrant: nested drag/keyboard updates can set the point while listeners (redraw) run.

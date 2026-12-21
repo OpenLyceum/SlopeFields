@@ -54,6 +54,15 @@ ranges and defaults are in [model.md](./model.md).
   prediction verdicts; `PlotHandle` supports arrow/WASD keys (`shiftDragDelta: 0.25`), and
   Keep/Clear/Step/Halve `h` plus harvesting extinction emit accessible context responses.
 
+## Query parameters and preferences
+
+Declared in `src/preferences/slopeFieldsQueryParameters.ts`:
+
+| Parameter | Type | Default | Effect |
+|---|---|---|---|
+| `equation` | string (`x`, `y`, `xMinusY`, `xy`, `logistic`, `sinX`, `riccati`, `circle`) | `logistic` | Startup equation on the Slope Field screen; `SlopeFieldScreen` passes it to `SlopeFieldModel`, so Reset All returns to it. Startup-only: the equation combo box already changes it live. |
+| `predictFirst` | boolean | `true` | Seeds `SlopeFieldsPreferencesModel.predictFirstProperty` (Preferences → Simulation). When off, `EulerScreenView` treats the prediction as answered: the exact curve, exact column, errors and Exact checkbox are available at once and the predict prompt is hidden. Live. |
+
 ## Testing
 
 - `tests/equationLibrary.test.ts` and `tests/odeSolvers.test.ts` — closed forms vs derivatives,
@@ -61,6 +70,8 @@ ranges and defaults are in [model.md](./model.md).
 - `tests/slopeField.test.ts`, `tests/euler.test.ts`, `tests/growthModels.test.ts`,
   `tests/growthModelsScreen.test.ts` and `tests/prediction.test.ts` — pinned curves, single-branch
   exact overlays, Euler prediction gating, harvesting bifurcation (`H ≶ rK/4`) and extinction time.
+- `tests/preferences.test.ts` — query-parameter defaults, `predictFirst` reset, and the startup
+  equation surviving Reset All.
 - `tests/screenViews.test.ts` and `tests/memory-leak.test.ts` — constructs all three `ScreenView`s
   and checks WeakRef/GC disposal on all three screen models.
 - `tests/browser/keyboard.spec.ts` (`npm run test:browser`) — Playwright keyboard and PDOM checks

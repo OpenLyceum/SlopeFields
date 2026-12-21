@@ -6,7 +6,7 @@
  * and a compact step table with error readout.
  */
 
-import { Multilink, type ReadOnlyProperty } from "scenerystack/axon";
+import { DerivedProperty, Multilink, type ReadOnlyProperty, type TReadOnlyProperty } from "scenerystack/axon";
 import { localeProperty } from "scenerystack/joist";
 import { StringUtils } from "scenerystack/phetcommon";
 import { GridBox, HBox, Node, Text, VBox } from "scenerystack/scenery";
@@ -29,6 +29,7 @@ import {
 import { equationById } from "../../common/model/EquationLibrary.js";
 import { SlopeFieldNode } from "../../common/SlopeFieldNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
+import type { SlopeFieldsPreferencesModel } from "../../preferences/SlopeFieldsPreferencesModel.js";
 import Colors from "../../SlopeFieldsColors.js";
 import {
   EULER_FIELD_DENSITY,
@@ -66,8 +67,10 @@ export class EulerScreenView extends LessonView {
   private readonly xEndHandle: ReturnType<Plot["handle"]>;
   private readonly tableBox: GridBox;
   private readonly tableParent: Node;
+  /** Whether the gated evidence is shown: the student predicted, or the predict-first preference is off. */
+  private readonly revealedProperty: TReadOnlyProperty<boolean>;
 
-  public constructor(model: EulerModel) {
+  public constructor(model: EulerModel, preferences: SlopeFieldsPreferencesModel) {
     const manager = StringManager.getInstance();
     const strings = manager.getLessonStrings();
     const names = manager.getScreenNames();
@@ -87,8 +90,12 @@ export class EulerScreenView extends LessonView {
       model.showExactProperty,
       model.showFieldProperty,
       model.prediction.verdictProperty,
+      preferences.predictFirstProperty,
     ] as const;
-    const revealed = model.prediction.revealedProperty;
+    const revealedProperty = new DerivedProperty(
+      [model.prediction.revealedProperty, preferences.predictFirstProperty],
+      (predicted, predictFirst) => predicted || !predictFirst,
+    );
 
     const details = computed([...dependencies], () => {
       const h = model.stepSizeProperty.value;
@@ -104,7 +111,7 @@ export class EulerScreenView extends LessonView {
         n: `${n}`,
         point: xy,
       });
-      if (taken >= n && n > 0 && revealed.value) {
+      if (taken >= n && n > 0 && revealedProperty.value) {
         const err = model.globalError("euler");
         textValue += ` ${StringUtils.fillIn(a11y.currentDetailsErrorStringProperty.value, {
           error: format(err, 4),
@@ -121,6 +128,7 @@ export class EulerScreenView extends LessonView {
       details,
     });
     this.model = model;
+    this.revealedProperty = revealedProperty;
 
     const equationChoices: Choice<string>[] = EULER_EQUATION_IDS.map((id) => {
       const eq = equationById(id);
@@ -192,7 +200,7 @@ export class EulerScreenView extends LessonView {
 
     const exactCheckbox = checkbox(model.showExactProperty, strings.exactSolutionStringProperty);
     // The exact solution answers the prediction, so it can be shown only once the student commits.
-    revealed.link((open) => {
+    revealedProperty.link((open) => {
       exactCheckbox.enabled = open;
     });
     const heunCheckbox = checkbox(
@@ -239,6 +247,15 @@ export class EulerScreenView extends LessonView {
       ),
     );
 
+    const predictPrompt = richText(strings.predictLandingStringProperty, 14, 290, true, true);
+    const landingRow = row(...landingButtons);
+    const feedbackText = richText(feedback, 13, 290, true, true);
+    preferences.predictFirstProperty.link((predictFirst) => {
+      predictPrompt.visible = predictFirst;
+      landingRow.visible = predictFirst;
+      feedbackText.visible = predictFirst;
+    });
+
     const controls = column(
       equationBox,
       text(strings.stepSizeStringProperty, 15, 290, true),
@@ -250,9 +267,9 @@ export class EulerScreenView extends LessonView {
       heunCheckbox,
       rk4Checkbox,
       fieldCheckbox,
-      richText(strings.predictLandingStringProperty, 14, 290, true, true),
-      row(...landingButtons),
-      richText(feedback, 13, 290, true, true),
+      predictPrompt,
+      landingRow,
+      feedbackText,
     );
 
     this.tableBox = new GridBox({
@@ -278,7 +295,7 @@ export class EulerScreenView extends LessonView {
           children: [
             new GatedNode(
               column(text(readout, 14, 270), text(heunRk4Readout, 13, 270)),
-              revealed,
+              revealedProperty,
               strings.gateExactStringProperty,
             ),
             richText(strings.orderHintStringProperty, 12, 270, false, true),
@@ -435,7 +452,7 @@ export class EulerScreenView extends LessonView {
         format(x, 3),
         format(y, 4),
         Number.isFinite(slope) ? format(slope, 3) : "—",
-        !model.prediction.revealedProperty.value ? "?" : Number.isFinite(exact) ? format(exact, 4) : "—",
+        !this.revealedProperty.value ? "?" : Number.isFinite(exact) ? format(exact, 4) : "—",
       ];
       cells.forEach((cell, col) => {
         this.tableBox.addChild(mono(cell, widths[col]).mutate({ layoutOptions: { column: col, row: rowIndex } }));
@@ -464,7 +481,7 @@ export class EulerScreenView extends LessonView {
       plot.layers.addChild(this.fieldNode);
     }
 
-    if (model.showExactProperty.value && model.prediction.revealedProperty.value && eq.exact) {
+    if (model.showExactProperty.value && this.revealedProperty.value && eq.exact) {
       const exactFn = eq.exact(model.x0Property.value, model.y0Property.value);
       const count = 400;
       const exactPoints: Array<readonly [number, number]> = [];

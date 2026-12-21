@@ -41,7 +41,7 @@ onReadyToLaunch(() => {
       tandem: Tandem.ROOT.createTandem("slopeFieldScreen"),
       backgroundColorProperty: SlopeFieldsColors.backgroundColorProperty,
     }),
-    new EulerScreen({
+    new EulerScreen(simPreferences, {
       name: stringManager.getScreenNames().eulerStringProperty,
       tandem: Tandem.ROOT.createTandem("eulerScreen"),
       backgroundColorProperty: SlopeFieldsColors.backgroundColorProperty,

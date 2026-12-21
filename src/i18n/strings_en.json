@@ -182,6 +182,7 @@
     }
   },
   "preferences": {
-    "title": "Simulation"
+    "title": "Simulation",
+    "predictFirst": "Ask for a prediction before revealing the exact solution (Euler's Method)"
   }
 }
