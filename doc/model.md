@@ -19,7 +19,7 @@ Slope Fields is a Calculus II simulation of first-order ordinary differential eq
 
 | Quantity | Symbol | Units | Range / defaults |
 |---|---|---|---|
-| Independent variable | \(x\) or \(t\) | dimensionless (or time) | per-equation window; Growth Models \(t_{\max}\) up to 10–20 |
+| Independent variable | \(x\) or \(t\) | dimensionless (or time) | per-equation window; Growth Models \(t_{\max}\) from 0.5 up to 10–20 |
 | Dependent variable | \(y\) | dimensionless | per-equation window; Growth Models \(y_0 \in [0, 10]\) (exp), \([0, 100]\) (cooling), \([0, 25]\) (logistic / harvesting) |
 | Field density / segment scale | — | — | Slope Field: density \(9\text{–}31\) (default 21), scale \(0.3\text{–}1.0\) (default 0.7) |
 | Isocline slope | \(c\) | same as \(y'\) | \([-3, 3]\) (default 0) |
@@ -47,7 +47,9 @@ Used by Slope Field (all entries) and Euler (entries with a closed form).
 | `circle` | \(y' = -x/y\) | \(y = \mathrm{sign}(y_0)\sqrt{x_0^2+y_0^2-x^2}\) | — | \([-4,4]\times[-4,4]\) |
 
 Isoclines \(f(x,y)=c\) are extracted with a marching-squares pass on a regular grid
-(linear edge interpolation; segments joined greedily into polylines).
+(linear edge interpolation; segments joined greedily into polylines). Cells touching a line where
+\(f\) is undefined are skipped, and \(y' = \sin x\) uses its exact vertical isoclines, because
+\(\sin x - c\) does not change sign at \(c = \pm 1\).
 
 ### ODE solvers (`src/common/model/odeSolvers.ts`)
 
@@ -61,7 +63,8 @@ One-step methods for \(y' = f(x,y)\):
 `integrate` walks from \((x_0,y_0)\) toward \(x_\mathrm{end}\) with positive \(h\) (signed
 internally), shortening the last step to land on \(x_\mathrm{end}\). Traces stop when \(y\)
 is non-finite, \(|y|>10^6\), or \(y\) leaves the viewing window expanded by 50% of its
-height on each side (cap 20 000 steps). `traceSolution` joins RK4 backward-to-\(x_\min\)
+height on each side (cap 20 000 steps). For \(y' = -x/y\) the trace also ends at \(y = 0\), where
+the slope is undefined: steps shorten on the approach and never cross it. `traceSolution` joins RK4 backward-to-\(x_\min\)
 and forward-to-\(x_\max\) in increasing \(x\).
 
 ### Growth models (`src/common/model/GrowthModels.ts`)
@@ -99,9 +102,10 @@ next smaller preset. Global error is \(|y_N - y_\mathrm{exact}(x_\mathrm{end})|\
 
 **Predict, then reveal:** before comparing against the analytical solution, Euler's Method asks
 whether Euler will finish **above**, **on** or **below** \(y_\mathrm{exact}(x_\mathrm{end})\). The
-exact curve, the Exact checkbox, the exact column of the step table and the global error readouts
+exact curve, the Exact checkbox, the Heun and RK4 overlays, the exact column of the step table and the global error readouts
 stay hidden until the student commits; changing the equation, initial point or \(x_\mathrm{end}\)
 asks again, whereas changing step size \(h\) keeps them open so convergence can be observed.
+If the exact solution ends or blows up before \(x_\mathrm{end}\), no prediction is asked for.
 
 ### Growth Models
 

@@ -26,12 +26,14 @@ import {
   text,
 } from "../../common/LessonView.js";
 import { EQUATIONS, isocline } from "../../common/model/EquationLibrary.js";
-import { traceSolution } from "../../common/model/odeSolvers.js";
 import { SlopeFieldNode } from "../../common/SlopeFieldNode.js";
 import { StringManager } from "../../i18n/StringManager.js";
 import Colors from "../../SlopeFieldsColors.js";
 import { INITIAL_POINT_STEP } from "../../SlopeFieldsConstants.js";
 import type { SlopeFieldModel } from "../model/SlopeFieldModel.js";
+
+/** An endpoint this close to the singular line (model units) has reached it. */
+const SINGULAR_LINE_TOLERANCE = 1e-3;
 
 /** Classify an autonomous equilibrium by the sign of f just below / above c. */
 function classifyEquilibrium(f: (x: number, y: number) => number, c: number): "stable" | "unstable" | "semistable" {
@@ -70,6 +72,19 @@ function solutionLeavesWindow(
   return false;
 }
 
+/** True when either end of the trace lies on the line y = singularY, where the slope is undefined. */
+function solutionEndsAtSingularLine(
+  points: ReadonlyArray<readonly [number, number]>,
+  singularY: number | undefined,
+): boolean {
+  return (
+    singularY !== undefined &&
+    [points[0], points.at(-1)].some(
+      (point) => point !== undefined && Math.abs(point[1] - singularY) < SINGULAR_LINE_TOLERANCE,
+    )
+  );
+}
+
 export class SlopeFieldScreenView extends LessonView {
   private readonly fieldNode = new SlopeFieldNode();
   private readonly model: SlopeFieldModel;
@@ -97,10 +112,14 @@ export class SlopeFieldScreenView extends LessonView {
     const details = computed([...dependencies], () => {
       const eq = model.equation;
       const { x, y } = model.initialPointProperty.value;
-      const leaves = solutionLeavesWindow(model.currentSolution, eq.domain);
-      const windowNote = leaves
-        ? a11y.currentDetailsLeavesWindowStringProperty.value
-        : a11y.currentDetailsStaysInWindowStringProperty.value;
+      const solution = model.currentSolution;
+      const windowNote = solutionEndsAtSingularLine(solution, eq.singularY)
+        ? StringUtils.fillIn(a11y.currentDetailsEndsAtSingularLineStringProperty.value, {
+            y: format(eq.singularY ?? 0),
+          })
+        : solutionLeavesWindow(solution, eq.domain)
+          ? a11y.currentDetailsLeavesWindowStringProperty.value
+          : a11y.currentDetailsStaysInWindowStringProperty.value;
       return `${eq.latex}. (x₀, y₀) = (${format(x)}, ${format(y)}). ${windowNote}`;
     });
 
@@ -236,11 +255,18 @@ export class SlopeFieldScreenView extends LessonView {
         strings.unstableStringProperty,
         strings.semistableStringProperty,
         strings.noEquilibriaNoteStringProperty,
+        strings.constantSolutionNoteStringProperty,
       ],
       () => {
         const eq = model.equation;
-        if (!eq.autonomous || eq.equilibria.length === 0) {
+        if (eq.equilibria.length === 0) {
           return strings.noEquilibriaNoteStringProperty.value;
+        }
+        if (!eq.autonomous) {
+          // The sign of f beside the line varies with x, so there is no single stability label.
+          return StringUtils.fillIn(strings.constantSolutionNoteStringProperty.value, {
+            list: eq.equilibria.map((c) => `y = ${format(c)}`).join("; "),
+          });
         }
         const parts = eq.equilibria.map((c) => {
           const kind = classifyEquilibrium(eq.f, c);
@@ -322,9 +348,8 @@ export class SlopeFieldScreenView extends LessonView {
     this.fieldNode.update(plot, eq.f, domain, model.densityProperty.value, model.segmentScaleProperty.value);
     plot.layers.addChild(this.fieldNode);
 
-    const h = (xMax - xMin) / 400;
     for (const pinned of model.pinnedCurves) {
-      plot.line(traceSolution(eq.f, pinned.x0, pinned.y0, domain, h), Colors.secondaryColorProperty, 2);
+      plot.line(model.solutionThrough(pinned.x0, pinned.y0), Colors.secondaryColorProperty, 2);
     }
     plot.line(model.currentSolution, Colors.accentColorProperty, 3);
 

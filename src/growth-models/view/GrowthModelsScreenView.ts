@@ -76,8 +76,10 @@ function harvestingReadouts(model: GrowthModelsModel): string[] {
   return parts;
 }
 
+type YWindow = { readonly yMin: number; readonly yMax: number };
+
 /** Viewing window [0, tMax] × [yMin, yMax] for the main plot. */
-function yWindow(model: GrowthModelsModel): { yMin: number; yMax: number } {
+function yWindow(model: GrowthModelsModel): YWindow {
   const id = model.modelId;
   const y0 = model.y0Property.value;
   const tMax = model.tMaxProperty.value;
@@ -156,6 +158,8 @@ export class GrowthModelsScreenView extends LessonView {
   private readonly phasePlot: Plot;
   private readonly y0Handle: ReturnType<Plot["handle"]>;
   private readonly sliderColumn: VBox;
+  /** The y-window held fixed while the initial-value handle is dragged; null otherwise. */
+  private heldYWindow: YWindow | null = null;
   private sliderDisposables: Array<{ dispose: () => void }> = [];
 
   public constructor(model: GrowthModelsModel) {
@@ -265,11 +269,14 @@ export class GrowthModelsScreenView extends LessonView {
       ],
     });
 
-    this.finish(controls, notes, () => model.reset());
+    this.finish(controls, notes, () => {
+      this.heldYWindow = null;
+      model.reset();
+    });
 
     const plot = this.plot;
     const clampY0 = (y: number) => {
-      const { yMin, yMax } = yWindow(model);
+      const { yMin, yMax } = this.heldYWindow ?? yWindow(model);
       const range = model.y0Property.range;
       const lo = Math.max(yMin, range.min);
       const hi = Math.min(yMax, range.max);
@@ -281,7 +288,16 @@ export class GrowthModelsScreenView extends LessonView {
 
     this.y0Handle = plot.handle({
       cursor: "ns-resize",
+      // The window depends on y₀. Rescaling mid-drag would change what each pixel is worth, so the
+      // handle would run away from the pointer; rescale on release instead.
+      start: () => {
+        this.heldYWindow = yWindow(model);
+      },
       drag: (_px, py) => clampY0(plot.modelY(py)),
+      end: () => {
+        this.heldYWindow = null;
+        this.redraw();
+      },
       keyboard: {
         name: a11y.controls.y0HandleStringProperty,
         helpText: a11y.helpText.y0HandleStringProperty,
@@ -304,7 +320,10 @@ export class GrowthModelsScreenView extends LessonView {
       },
     });
 
-    Multilink.multilink([model.modelIdProperty], () => this.rebuildSliders());
+    Multilink.multilink([model.modelIdProperty], () => {
+      this.heldYWindow = null;
+      this.rebuildSliders();
+    });
     Multilink.multilink([localeProperty, ...dependencies], () => this.redraw());
   }
 
@@ -477,8 +496,10 @@ export class GrowthModelsScreenView extends LessonView {
     params.push(`t_max = ${format(model.tMaxProperty.value)}`);
 
     const eqs = model.equilibria;
-    const eqText =
-      eqs.length === 0
+    const everyValue = id === "exponential" && model.rProperty.value === 0;
+    const eqText = everyValue
+      ? a11y.everyValueStringProperty.value
+      : eqs.length === 0
         ? "—"
         : eqs
             .map((eq) =>
@@ -503,7 +524,7 @@ export class GrowthModelsScreenView extends LessonView {
     const strings = StringManager.getInstance().getLessonStrings();
     const plot = this.plot;
     const tMax = Math.max(model.tMaxProperty.value, 1e-9);
-    const { yMin, yMax } = yWindow(model);
+    const { yMin, yMax } = this.heldYWindow ?? yWindow(model);
     const id = model.modelId;
 
     const yAxis =

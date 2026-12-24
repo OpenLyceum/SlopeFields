@@ -157,7 +157,7 @@ export const EXPONENTIAL_DEFAULTS: GrowthParamDefaults = {
   ambient: UNUSED_AMBIENT,
   harvest: UNUSED_HARVEST,
   y0: { value: 1, min: 0, max: 10, step: 0.1 },
-  tMax: { value: 10, min: 0, max: 10, step: 0.5 },
+  tMax: { value: 10, min: 0.5, max: 10, step: 0.5 },
 };
 
 export const COOLING_DEFAULTS: GrowthParamDefaults = {
@@ -166,7 +166,7 @@ export const COOLING_DEFAULTS: GrowthParamDefaults = {
   ambient: { value: 20, min: 0, max: 40, step: 1 },
   harvest: UNUSED_HARVEST,
   y0: { value: 90, min: 0, max: 100, step: 1 },
-  tMax: { value: 20, min: 0, max: 20, step: 0.5 },
+  tMax: { value: 20, min: 0.5, max: 20, step: 0.5 },
 };
 
 export const LOGISTIC_DEFAULTS: GrowthParamDefaults = {
@@ -175,7 +175,7 @@ export const LOGISTIC_DEFAULTS: GrowthParamDefaults = {
   ambient: UNUSED_AMBIENT,
   harvest: UNUSED_HARVEST,
   y0: { value: 1, min: 0, max: 25, step: 0.5 },
-  tMax: { value: 15, min: 0, max: 15, step: 0.5 },
+  tMax: { value: 15, min: 0.5, max: 15, step: 0.5 },
 };
 
 export const HARVESTING_DEFAULTS: GrowthParamDefaults = {
@@ -184,7 +184,7 @@ export const HARVESTING_DEFAULTS: GrowthParamDefaults = {
   ambient: UNUSED_AMBIENT,
   harvest: { value: 1, min: 0, max: 5, step: 0.1 },
   y0: { value: 8, min: 0, max: 25, step: 0.5 },
-  tMax: { value: 15, min: 0, max: 15, step: 0.5 },
+  tMax: { value: 15, min: 0.5, max: 15, step: 0.5 },
 };
 
 SlopeFieldsNamespace.register("SlopeFieldsConstants", {

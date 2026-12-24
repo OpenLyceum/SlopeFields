@@ -67,9 +67,19 @@ export function computed(properties: readonly TReadOnlyProperty<unknown>[], calc
   return DerivedProperty.deriveAny([localeProperty, ...properties], calculate);
 }
 
-/** @public */
+/**
+ * A localized number. An undefined value (NaN) reads "—", and zero never carries a minus sign.
+ *
+ * @public
+ */
 export function format(value: number, digits = 2): string {
-  return new Intl.NumberFormat(localeProperty.value, { maximumFractionDigits: digits }).format(value);
+  if (Number.isNaN(value)) {
+    return "—";
+  }
+  return new Intl.NumberFormat(localeProperty.value, {
+    maximumFractionDigits: digits,
+    signDisplay: "negative",
+  }).format(value);
 }
 
 /** @public */
@@ -286,7 +296,8 @@ export function slider(
             if (enabledRange && (x === enabledRange.min || x === enabledRange.max)) {
               return x;
             }
-            const snapped = roundSymmetric(x / step) * step;
+            // Count steps from the minimum, so a grid such as 9, 11, 13… keeps its own values.
+            const snapped = Number((min + roundSymmetric((x - min) / step) * step).toPrecision(12));
             return enabledRange ? enabledRange.constrainValue(snapped) : snapped;
           },
           keyboardStep: step,

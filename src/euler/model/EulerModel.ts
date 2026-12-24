@@ -5,7 +5,13 @@
  * step size, playback, and overlay toggles for Heun / RK4 / exact / field.
  */
 
-import { BooleanProperty, NumberProperty, StringProperty } from "scenerystack/axon";
+import {
+  BooleanProperty,
+  DerivedProperty,
+  NumberProperty,
+  StringProperty,
+  type TReadOnlyProperty,
+} from "scenerystack/axon";
 import { Range } from "scenerystack/dot";
 import type { TModel } from "scenerystack/joist";
 import { EQUATIONS, type Equation, equationById } from "../../common/model/EquationLibrary.js";
@@ -92,7 +98,12 @@ export class EulerModel implements TModel {
    * and the errors stay hidden until the student commits. A new equation or initial-value
    * problem asks again; a new step size does not.
    */
-  public readonly prediction: Prediction<Landing>;
+  public readonly prediction: Prediction<Landing | null>;
+  /**
+   * False when the exact solution through (x₀, y₀) ends or blows up before x_end. There is then
+   * nothing to compare Euler with, so no prediction is asked for or judged.
+   */
+  public readonly exactReachesEndProperty: TReadOnlyProperty<boolean>;
 
   /** Accumulated real time toward the next auto-step while playing. */
   private playElapsed = 0;
@@ -148,20 +159,41 @@ export class EulerModel implements TModel {
     });
     this.y0Property.link(resetSteps);
     this.xEndProperty.link(resetSteps);
-    this.prediction = new Prediction(
+    this.exactReachesEndProperty = new DerivedProperty(
+      [this.equationIdProperty, this.x0Property, this.y0Property, this.xEndProperty],
+      () => this.exactReachesEnd,
+    );
+    this.prediction = new Prediction<Landing | null>(
       () => this.landing,
       [this.equationIdProperty, this.x0Property, this.y0Property, this.xEndProperty],
     );
   }
 
-  /** Whether Euler's final point lies above, on or below the exact solution at x_end. */
-  public get landing(): Landing {
+  /**
+   * Whether Euler's final point lies above, on or below the exact solution at x_end, or null when
+   * the exact solution does not reach x_end.
+   */
+  public get landing(): Landing | null {
+    if (!this.exactReachesEnd) {
+      return null;
+    }
     const points = this.eulerPoints("euler");
     const last = points[points.length - 1];
     const exact = this.exactAt(this.xEndProperty.value);
     const difference = (last?.[1] ?? exact) - exact;
     const tolerance = 1e-9 * Math.max(1, Math.abs(exact));
     return difference > tolerance ? "above" : difference < -tolerance ? "below" : "on";
+  }
+
+  /** Commits the student's prediction; ignored when there is no exact value to judge it against. */
+  public predictLanding(choice: Landing): void {
+    if (this.exactReachesEnd) {
+      this.prediction.commit(choice);
+    }
+  }
+
+  private get exactReachesEnd(): boolean {
+    return Number.isFinite(this.exactAt(this.xEndProperty.value));
   }
 
   /** The currently selected equation catalog entry. */
@@ -210,7 +242,7 @@ export class EulerModel implements TModel {
     return exact(this.x0Property.value, this.y0Property.value)(x);
   }
 
-  /** Global error |y_N − exact(xEnd)| for the named method. */
+  /** Global error |y_N − exact(xEnd)| for the named method; NaN when the exact solution does not reach xEnd. */
   public globalError(method: Method): number {
     const points = this.eulerPoints(method);
     const last = points[points.length - 1];
@@ -290,6 +322,7 @@ export class EulerModel implements TModel {
   }
 
   public dispose(): void {
+    this.exactReachesEndProperty.dispose();
     this.equationIdProperty.dispose();
     this.x0Property.dispose();
     this.y0Property.dispose();

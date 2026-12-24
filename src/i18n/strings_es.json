@@ -23,6 +23,7 @@
     "semistable": "semiestable",
     "equilibriaNote": "Equilibrios: {{list}}.",
     "noEquilibriaNote": "Sin equilibrios para esta ecuación.",
+    "constantSolutionNote": "Solución constante: {{list}}. Según x, las soluciones cercanas se acercan o se alejan.",
     "stepSize": "Tamaño de paso h",
     "step": "Paso",
     "play": "Reproducir",
@@ -75,12 +76,13 @@
     "extinctionWarning": "Sin equilibrios: una recolección más rápida que rK/4 = {{value}} lleva la población a la extinción",
     "extinctionTime": "Tiempo de extinción: {{t}}",
     "harvestingNumerical": "No se muestra la forma cerrada; la curva es numérica.",
-    "odeExponential": "dP/dt = {{r}} P   ⇒   P(t) = {{y0}} e<sup>{{rExp}}</sup>",
+    "odeExponential": "dy/dt = {{r}} y   ⇒   y(t) = {{y0}} e<sup>{{rExp}}</sup>",
     "odeCooling": "dT/dt = −{{r}} (T − {{ambient}})   ⇒   T(t) = {{ambient}} + ({{y0}} − {{ambient}}) e<sup>−{{r}} t</sup>",
     "odeLogistic": "dP/dt = {{r}} P (1 − P/{{K}})   ⇒   P(t) = {{K}} / (1 + {{ratio}} e<sup>−{{r}} t</sup>)",
     "odeHarvesting": "dP/dt = {{r}} P (1 − P/{{K}}) − {{H}}",
     "equilibriumLabeled": "{{y}} ({{stability}})",
     "predictLanding": "En x_fin, ¿Euler quedará por encima de la solución exacta, sobre ella o por debajo?",
+    "noExactAtEnd": "La solución exacta no llega a x_fin, así que no hay nada que comparar. Mueve x_fin o el punto inicial.",
     "above": "Encima",
     "on": "Sobre ella",
     "below": "Debajo",
@@ -115,6 +117,7 @@
       },
       "currentDetailsStaysInWindow": "La curva solución permanece dentro de la ventana de visualización.",
       "currentDetailsLeavesWindow": "La curva solución sale de la ventana de visualización.",
+      "currentDetailsEndsAtSingularLine": "La curva solución termina en la recta y = {{y}}, donde la pendiente no está definida.",
       "responses": {
         "keepCurve": "Curva guardada en el punto inicial actual.",
         "clearCurves": "Curvas fijadas borradas."
@@ -136,7 +139,7 @@
         "rk4": "Superpone la aproximación de Runge–Kutta de cuarto orden (RK4) para comparar.",
         "startPoint": "Arrastra en la gráfica o usa las teclas de flecha para mover el punto inicial (x₀, y₀).",
         "xEnd": "Arrastra horizontalmente o usa las flechas Izquierda y Derecha para mover el extremo derecho x final del intervalo de integración.",
-        "landing": "Predice dónde quedará el último punto de Euler respecto a la solución exacta. La curva exacta y los errores aparecen cuando respondas."
+        "landing": "Predice dónde quedará el último punto de Euler respecto a la solución exacta. La curva exacta, las curvas de Heun y RK4 y los errores están disponibles cuando respondas."
       },
       "controls": {
         "startPointHandle": "Punto inicial",
@@ -148,6 +151,7 @@
       },
       "currentDetails": "{{equation}}. h = {{h}}, pasos {{taken}} de {{n}}, actual {{point}}.",
       "currentDetailsError": "Error {{error}}.",
+      "currentStep": "Paso {{n}}: x = {{x}}, y = {{y}}, pendiente {{slope}}.",
       "responses": {
         "step": "Paso dado. {{taken}} de {{n}} pasos.",
         "halveH": "Tamaño de paso dividido por 2: h = {{h}}."
@@ -178,7 +182,8 @@
       "responses": {
         "extinction": "Sin equilibrios: una recolección más rápida que rK/4 = {{value}} lleva la población a la extinción."
       },
-      "currentDetails": "{{model}}: {{params}}. Equilibrios: {{equilibria}}."
+      "currentDetails": "{{model}}: {{params}}. Equilibrios: {{equilibria}}.",
+      "everyValue": "todos los valores"
     }
   },
   "preferences": {

@@ -18,6 +18,13 @@ export type Equation = {
   readonly autonomous: boolean;
   /** Constant solutions y = c (empty if none). */
   readonly equilibria: readonly number[];
+  /** The line y = singularY on which f is undefined; no solution crosses it. */
+  readonly singularY?: number;
+  /**
+   * Every x in [xMin, xMax] where f = c, for an f that depends on x only. Needed when f − c can
+   * touch zero without changing sign, which marching squares cannot see.
+   */
+  readonly verticalIsoclines?: (c: number, xMin: number, xMax: number) => number[];
   /** Particular solution through (x0, y0), or NaN outside its interval of validity. */
   readonly exact?: (x0: number, y0: number) => (x: number) => number;
   /** Default viewing window. */
@@ -25,6 +32,28 @@ export type Equation = {
 };
 
 const TWO_PI = 2 * Math.PI;
+
+/** Two abscissas closer than this are the same vertical isocline. */
+const VERTICAL_ISOCLINE_EPS = 1e-9;
+
+/** Solutions of sin x = c in [xMin, xMax], in increasing order. */
+function sineLevels(c: number, xMin: number, xMax: number): number[] {
+  if (Math.abs(c) > 1) {
+    return [];
+  }
+  const principal = Math.asin(c);
+  const found: number[] = [];
+  for (const base of [principal, Math.PI - principal]) {
+    const first = Math.ceil((xMin - base - VERTICAL_ISOCLINE_EPS) / TWO_PI);
+    for (let x = base + first * TWO_PI; x <= xMax + VERTICAL_ISOCLINE_EPS; x += TWO_PI) {
+      // At c = ±1 both families coincide.
+      if (!found.some((other) => Math.abs(other - x) < VERTICAL_ISOCLINE_EPS)) {
+        found.push(x);
+      }
+    }
+  }
+  return found.sort((a, b) => a - b);
+}
 
 /**
  * Catalog of equations, in display order.
@@ -93,6 +122,7 @@ export const EQUATIONS: readonly Equation[] = [
     f: (x: number, _y: number) => Math.sin(x),
     autonomous: false,
     equilibria: [],
+    verticalIsoclines: sineLevels,
     exact: (x0: number, y0: number) => (x: number) => y0 + Math.cos(x0) - Math.cos(x),
     domain: { xMin: -TWO_PI, xMax: TWO_PI, yMin: -4, yMax: 4 },
   },
@@ -110,6 +140,7 @@ export const EQUATIONS: readonly Equation[] = [
     f: (x: number, y: number) => (y === 0 ? Number.NaN : -x / y),
     autonomous: false,
     equilibria: [],
+    singularY: 0,
     exact: (x0: number, y0: number) => {
       const sign = Math.sign(y0);
       return (x: number) => {
@@ -248,8 +279,16 @@ function cellSegments(
   }
 }
 
-/** Collect raw 2-point segments from a marching-squares pass. */
-function marchingSquareSegments(values: readonly (readonly number[])[], bounds: Bounds, n: number): Segment[] {
+/**
+ * Collect raw 2-point segments from a marching-squares pass. Cells that touch the line
+ * y = singularY are skipped: f jumps there, so a sign change is not a zero.
+ */
+function marchingSquareSegments(
+  values: readonly (readonly number[])[],
+  bounds: Bounds,
+  n: number,
+  singularY: number | undefined,
+): Segment[] {
   const dx = (bounds.xMax - bounds.xMin) / (n - 1);
   const dy = (bounds.yMax - bounds.yMin) / (n - 1);
   const segments: Segment[] = [];
@@ -275,6 +314,9 @@ function marchingSquareSegments(values: readonly (readonly number[])[], bounds: 
       }
       const y0 = bounds.yMin + j * dy;
       const y1 = y0 + dy;
+      if (singularY !== undefined && y0 <= singularY && y1 >= singularY) {
+        continue;
+      }
       const mask = cornerMask(v00, v10, v11, v01);
       for (const seg of cellSegments(mask, x0, y0, x1, y1, v00, v10, v11, v01)) {
         segments.push(seg);
@@ -355,7 +397,8 @@ function joinSegments(segments: readonly Segment[]): Array<Array<readonly [numbe
 /**
  * Marching-squares level set f(x, y) = c on a samples×samples grid over
  * `bounds`. Adjacent segments that share an endpoint are joined greedily into
- * longer polylines; isolated cell segments remain as 2-point polylines.
+ * longer polylines; isolated cell segments remain as 2-point polylines. Equations with
+ * `verticalIsoclines` use those exact lines instead.
  */
 export function isocline(
   eq: Equation,
@@ -363,7 +406,13 @@ export function isocline(
   bounds: Bounds,
   samples = 200,
 ): Array<Array<readonly [number, number]>> {
+  if (eq.verticalIsoclines) {
+    return eq.verticalIsoclines(c, bounds.xMin, bounds.xMax).map((x) => [
+      [x, bounds.yMin],
+      [x, bounds.yMax],
+    ]);
+  }
   const n = Math.max(2, samples);
   const values = sampleGrid(eq, c, bounds, n);
-  return joinSegments(marchingSquareSegments(values, bounds, n));
+  return joinSegments(marchingSquareSegments(values, bounds, n, eq.singularY));
 }

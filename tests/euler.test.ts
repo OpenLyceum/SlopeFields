@@ -148,4 +148,36 @@ describe("Euler landing prediction", () => {
     expect(model.prediction.revealedProperty.value).toBe(false);
     model.dispose();
   });
+
+  it.each([
+    ["y", 0, 1, 1, "below"],
+    ["circle", 0, 3, 2.5, "above"],
+    ["logistic", -2, 1, 3, "on"],
+  ] as const)("y′ equation %s from (%d, %d) to %d lands %s", (id, x0, y0, xEnd, expected) => {
+    const model = new EulerModel();
+    model.equationIdProperty.value = id;
+    model.x0Property.value = x0;
+    model.y0Property.value = y0;
+    model.xEndProperty.value = xEnd;
+    expect(model.landing).toBe(expected);
+    model.dispose();
+  });
+
+  it.each([
+    ["circle", 3, 3.5],
+    ["logistic", -0.3, 3],
+  ])("does not judge a prediction when the exact solution of %s ends before x_end", (id, y0, xEnd) => {
+    const model = new EulerModel();
+    model.equationIdProperty.value = id;
+    expect(model.exactReachesEndProperty.value).toBe(true);
+    model.y0Property.value = y0;
+    model.xEndProperty.value = xEnd;
+    expect(model.exactReachesEndProperty.value).toBe(false);
+    expect(model.landing).toBeNull();
+    model.predictLanding("on");
+    expect(model.prediction.verdictProperty.value).toBeNull();
+    model.reset();
+    expect(model.exactReachesEndProperty.value).toBe(true);
+    model.dispose();
+  });
 });

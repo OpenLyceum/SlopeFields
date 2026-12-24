@@ -23,6 +23,7 @@
     "semistable": "semistable",
     "equilibriaNote": "Equilibria: {{list}}.",
     "noEquilibriaNote": "No equilibria for this equation.",
+    "constantSolutionNote": "Constant solution: {{list}}. Whether nearby solutions approach it or move away depends on x.",
     "stepSize": "Step size h",
     "step": "Step",
     "play": "Play",
@@ -75,12 +76,13 @@
     "extinctionWarning": "No equilibria: harvesting faster than rK/4 = {{value}} drives the population to extinction",
     "extinctionTime": "Extinction time: {{t}}",
     "harvestingNumerical": "Closed form is not shown; the curve is numerical.",
-    "odeExponential": "dP/dt = {{r}} P   ⇒   P(t) = {{y0}} e<sup>{{rExp}}</sup>",
+    "odeExponential": "dy/dt = {{r}} y   ⇒   y(t) = {{y0}} e<sup>{{rExp}}</sup>",
     "odeCooling": "dT/dt = −{{r}} (T − {{ambient}})   ⇒   T(t) = {{ambient}} + ({{y0}} − {{ambient}}) e<sup>−{{r}} t</sup>",
     "odeLogistic": "dP/dt = {{r}} P (1 − P/{{K}})   ⇒   P(t) = {{K}} / (1 + {{ratio}} e<sup>−{{r}} t</sup>)",
     "odeHarvesting": "dP/dt = {{r}} P (1 − P/{{K}}) − {{H}}",
     "equilibriumLabeled": "{{y}} ({{stability}})",
     "predictLanding": "At x_end, will Euler land above, on or below the exact solution?",
+    "noExactAtEnd": "The exact solution does not reach x_end, so there is nothing to compare. Move x_end or the starting point.",
     "above": "Above",
     "on": "On it",
     "below": "Below",
@@ -115,6 +117,7 @@
       },
       "currentDetailsStaysInWindow": "The solution curve stays inside the viewing window.",
       "currentDetailsLeavesWindow": "The solution curve leaves the viewing window.",
+      "currentDetailsEndsAtSingularLine": "The solution curve ends at the line y = {{y}}, where the slope is undefined.",
       "responses": {
         "keepCurve": "Curve kept at the current initial point.",
         "clearCurves": "Pinned curves cleared."
@@ -136,7 +139,7 @@
         "rk4": "Overlay the fourth-order Runge–Kutta (RK4) approximation for comparison.",
         "startPoint": "Drag on the graph or use the arrow keys to move the starting point (x₀, y₀).",
         "xEnd": "Drag horizontally or use Left and Right arrow keys to move the right endpoint x_end of the integration interval.",
-        "landing": "Predict where Euler’s last point will land against the exact solution. The exact curve and the errors appear once you answer."
+        "landing": "Predict where Euler’s last point will land against the exact solution. The exact curve, the Heun and RK4 overlays and the errors become available once you answer."
       },
       "controls": {
         "startPointHandle": "Starting point",
@@ -148,6 +151,7 @@
       },
       "currentDetails": "{{equation}}. h = {{h}}, steps {{taken}} of {{n}}, current {{point}}.",
       "currentDetailsError": "Error {{error}}.",
+      "currentStep": "Step {{n}}: x = {{x}}, y = {{y}}, slope {{slope}}.",
       "responses": {
         "step": "Stepped. {{taken}} of {{n}} steps taken.",
         "halveH": "Step size halved to {{h}}."
@@ -178,7 +182,8 @@
       "responses": {
         "extinction": "No equilibria: harvesting faster than rK/4 = {{value}} drives the population to extinction."
       },
-      "currentDetails": "{{model}}: {{params}}. Equilibria: {{equilibria}}."
+      "currentDetails": "{{model}}: {{params}}. Equilibria: {{equilibria}}.",
+      "everyValue": "every value"
     }
   },
   "preferences": {

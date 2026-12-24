@@ -99,4 +99,11 @@ describe("SlopeFieldModel", () => {
       expect(y).toBeLessThan(1);
     }
   });
+
+  it("the circle equation's default solution is a single arc between x = ±0.5", () => {
+    const model = new SlopeFieldModel("circle");
+    const points = model.currentSolution;
+    expect(points[0]![0]).toBeCloseTo(-0.5, 3);
+    expect(points.at(-1)![0]).toBeCloseTo(0.5, 3);
+  });
 });

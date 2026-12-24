@@ -22,6 +22,12 @@ export type Bounds = {
 const MAX_STEPS = 20_000;
 const Y_ABS_CAP = 1e6;
 
+/** Near a singular line, a step may change the distance to that line by at most this factor. */
+const SINGULAR_DISTANCE_FACTOR = 1.25;
+
+/** Step halvings tried before a singular line counts as reached. */
+const MAX_STEP_HALVINGS = 30;
+
 /**
  * Forward Euler: y_{n+1} = y_n + h f(x_n, y_n).
  *
@@ -88,6 +94,49 @@ function isOutOfRange(y: number, bounds: Bounds | undefined): boolean {
 }
 
 /**
+ * One step that keeps to its own side of the line y = singularY, where f is undefined.
+ *
+ * The step is halved until every slope evaluation and the result lie on the same side as y, at
+ * a distance from the line within SINGULAR_DISTANCE_FACTOR of the current one. Steps therefore
+ * shrink as the solution nears the line. Returns null once the line is reached.
+ */
+function stepBesideSingularLine(
+  method: Method,
+  f: Slope,
+  x: number,
+  y: number,
+  h: number,
+  singularY: number,
+): { readonly h: number; readonly y: number } | null {
+  const distance = y - singularY;
+  if (distance === 0) {
+    return null;
+  }
+  let staysClear = true;
+  const check = (candidate: number): void => {
+    const ratio = (candidate - singularY) / distance;
+    if (!(ratio >= 1 / SINGULAR_DISTANCE_FACTOR && ratio <= SINGULAR_DISTANCE_FACTOR)) {
+      staysClear = false;
+    }
+  };
+  const checkedSlope: Slope = (xStage, yStage) => {
+    check(yStage);
+    return f(xStage, yStage);
+  };
+  let stepH = h;
+  for (let i = 0; i <= MAX_STEP_HALVINGS; i++) {
+    staysClear = true;
+    const yNext = step(method, checkedSlope, x, y, stepH);
+    check(yNext);
+    if (staysClear) {
+      return { h: stepH, y: yNext };
+    }
+    stepH /= 2;
+  }
+  return null;
+}
+
+/**
  * Integrate y′ = f from (x0, y0) toward xEnd with fixed |h|.
  *
  * `h` must be positive; the step is signed internally toward xEnd. The final
@@ -95,6 +144,9 @@ function isOutOfRange(y: number, bounds: Bounds | undefined): boolean {
  * starting with [x0, y0]. Stops (without adding the bad point) when y becomes
  * non-finite, |y| > 1e6, or y leaves the optional bounds expanded by 50% of
  * their height on each side. Caps at 20 000 steps.
+ *
+ * When f is undefined on a line y = `singularY`, no solution crosses it: steps shorten on the
+ * approach and the trace ends there.
  *
  * @internal
  */
@@ -106,6 +158,7 @@ export function integrate(
   h: number,
   method: Method,
   bounds?: Bounds,
+  singularY?: number,
 ): Array<readonly [number, number]> {
   const points: Array<readonly [number, number]> = [[x0, y0]];
   if (x0 === xEnd || h <= 0) {
@@ -126,7 +179,17 @@ export function integrate(
       stepH = remaining;
     }
 
-    const yNext = step(method, f, x, y, stepH);
+    let yNext: number;
+    if (singularY === undefined) {
+      yNext = step(method, f, x, y, stepH);
+    } else {
+      const result = stepBesideSingularLine(method, f, x, y, stepH, singularY);
+      if (result === null) {
+        break;
+      }
+      stepH = result.h;
+      yNext = result.y;
+    }
     const xNext = x + stepH;
 
     if (!Number.isFinite(xNext) || isOutOfRange(yNext, bounds)) {
@@ -148,7 +211,7 @@ export function integrate(
 /**
  * Trace the solution curve through (x0, y0) across the full x-span of `bounds`
  * using RK4: integrate backward to xMin and forward to xMax, then join in
- * increasing-x order with (x0, y0) appearing once.
+ * increasing-x order with (x0, y0) appearing once. See `integrate` for `singularY`.
  */
 export function traceSolution(
   f: Slope,
@@ -156,9 +219,10 @@ export function traceSolution(
   y0: number,
   bounds: Bounds,
   h: number,
+  singularY?: number,
 ): Array<readonly [number, number]> {
-  const forward = integrate(f, x0, y0, bounds.xMax, h, "rk4", bounds);
-  const backward = integrate(f, x0, y0, bounds.xMin, h, "rk4", bounds);
+  const forward = integrate(f, x0, y0, bounds.xMax, h, "rk4", bounds, singularY);
+  const backward = integrate(f, x0, y0, bounds.xMin, h, "rk4", bounds, singularY);
   // backward is [ (x0,y0), …toward xMin ]; drop the shared seed and reverse.
   return [...backward.slice(1).reverse(), ...forward];
 }

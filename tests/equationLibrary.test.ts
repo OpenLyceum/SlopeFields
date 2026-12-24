@@ -127,4 +127,36 @@ describe("EquationLibrary", () => {
     }
     expect(checked).toBeGreaterThan(10);
   });
+
+  it("isoclines of y′ = −x/y are x = −cy, never the x-axis", () => {
+    const eq = equationById("circle");
+    for (const c of [-2, 0, 1]) {
+      const points = isocline(eq, c, eq.domain).flat();
+      expect(points.length).toBeGreaterThan(10);
+      for (const [x, y] of points) {
+        expect(Math.abs(x + c * y)).toBeLessThan(0.05);
+      }
+      // The line runs the full height of the window, on both sides of y = 0.
+      if (c === 0) {
+        expect(Math.min(...points.map(([, y]) => y))).toBeCloseTo(-4);
+        expect(Math.max(...points.map(([, y]) => y))).toBeCloseTo(4);
+      }
+    }
+  });
+
+  it("isoclines of y′ = sin x include the tangent levels c = ±1", () => {
+    const eq = equationById("sinX");
+    const xs = (c: number) => isocline(eq, c, eq.domain).map((line) => line[0]![0]);
+    const expectLines = (c: number, expected: number[]) => {
+      const found = xs(c);
+      expect(found).toHaveLength(expected.length);
+      for (const [i, x] of found.entries()) {
+        expect(x).toBeCloseTo(expected[i]!, 9);
+      }
+    };
+    expectLines(1, [-1.5 * Math.PI, 0.5 * Math.PI]);
+    expectLines(-1, [-0.5 * Math.PI, 1.5 * Math.PI]);
+    expectLines(0, [-2 * Math.PI, -Math.PI, 0, Math.PI, 2 * Math.PI]);
+    expectLines(1.5, []);
+  });
 });

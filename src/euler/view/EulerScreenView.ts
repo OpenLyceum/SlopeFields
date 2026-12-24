@@ -52,12 +52,15 @@ function mono(value: string | ReadOnlyProperty<string>, width = 72): Text {
   });
 }
 
-/** Rows to show in the step table: first 3, last 3, with an ellipsis when needed. */
+/**
+ * Rows to show in the step table: first 2, last 3, with an ellipsis when needed. At most 6 rows
+ * fit under the header without running behind the navigation bar.
+ */
 function visibleStepIndices(stepsTaken: number): Array<number | "ellipsis"> {
   if (stepsTaken <= 5) {
     return Array.from({ length: stepsTaken + 1 }, (_, i) => i);
   }
-  return [0, 1, 2, "ellipsis", stepsTaken - 2, stepsTaken - 1, stepsTaken];
+  return [0, 1, "ellipsis", stepsTaken - 2, stepsTaken - 1, stepsTaken];
 }
 
 export class EulerScreenView extends LessonView {
@@ -67,7 +70,10 @@ export class EulerScreenView extends LessonView {
   private readonly xEndHandle: ReturnType<Plot["handle"]>;
   private readonly tableBox: GridBox;
   private readonly tableParent: Node;
-  /** Whether the gated evidence is shown: the student predicted, or the predict-first preference is off. */
+  /**
+   * Whether the gated evidence is shown: the student predicted, the predict-first preference is
+   * off, or the exact solution does not reach x_end and there is nothing to predict.
+   */
   private readonly revealedProperty: TReadOnlyProperty<boolean>;
 
   public constructor(model: EulerModel, preferences: SlopeFieldsPreferencesModel) {
@@ -77,6 +83,10 @@ export class EulerScreenView extends LessonView {
     const a11y = manager.getEulerA11yStrings();
     const summary = a11y.screenSummary;
 
+    const revealedProperty = new DerivedProperty(
+      [model.prediction.revealedProperty, preferences.predictFirstProperty, model.exactReachesEndProperty],
+      (predicted, predictFirst, exactReachesEnd) => predicted || !predictFirst || !exactReachesEnd,
+    );
     const dependencies = [
       model.equationIdProperty,
       model.x0Property,
@@ -90,12 +100,9 @@ export class EulerScreenView extends LessonView {
       model.showExactProperty,
       model.showFieldProperty,
       model.prediction.verdictProperty,
-      preferences.predictFirstProperty,
+      model.exactReachesEndProperty,
+      revealedProperty,
     ] as const;
-    const revealedProperty = new DerivedProperty(
-      [model.prediction.revealedProperty, preferences.predictFirstProperty],
-      (predicted, predictFirst) => predicted || !predictFirst,
-    );
 
     const details = computed([...dependencies], () => {
       const h = model.stepSizeProperty.value;
@@ -111,7 +118,9 @@ export class EulerScreenView extends LessonView {
         n: `${n}`,
         point: xy,
       });
-      if (taken >= n && n > 0 && revealedProperty.value) {
+      if (!model.exactReachesEndProperty.value) {
+        textValue += ` ${strings.noExactAtEndStringProperty.value}`;
+      } else if (taken >= n && n > 0 && revealedProperty.value) {
         const err = model.globalError("euler");
         textValue += ` ${StringUtils.fillIn(a11y.currentDetailsErrorStringProperty.value, {
           error: format(err, 4),
@@ -199,10 +208,6 @@ export class EulerScreenView extends LessonView {
     );
 
     const exactCheckbox = checkbox(model.showExactProperty, strings.exactSolutionStringProperty);
-    // The exact solution answers the prediction, so it can be shown only once the student commits.
-    revealedProperty.link((open) => {
-      exactCheckbox.enabled = open;
-    });
     const heunCheckbox = checkbox(
       model.showHeunProperty,
       strings.improvedEulerStringProperty,
@@ -215,6 +220,13 @@ export class EulerScreenView extends LessonView {
       270,
       a11y.helpText.rk4StringProperty,
     );
+    // The exact solution answers the prediction, and Heun and RK4 all but do, so they can be shown
+    // only once the student commits.
+    revealedProperty.link((open) => {
+      exactCheckbox.enabled = open;
+      heunCheckbox.enabled = open;
+      rk4Checkbox.enabled = open;
+    });
     const fieldCheckbox = checkbox(model.showFieldProperty, strings.slopeFieldStringProperty);
 
     Multilink.multilink(
@@ -239,21 +251,39 @@ export class EulerScreenView extends LessonView {
         strings[`${answer}AnswerStringProperty`].value
       }`;
     });
-    const landingButtons = landings.map((landing) =>
-      button(
+    const landingButtons = landings.map((landing) => {
+      const landingButton = button(
         strings[`${landing}StringProperty`],
-        () => model.prediction.commit(landing),
+        () => {
+          model.predictLanding(landing);
+          landingButton.addAccessibleContextResponse(feedback.value);
+        },
         a11y.helpText.landingStringProperty,
-      ),
-    );
+      );
+      return landingButton;
+    });
+    model.exactReachesEndProperty.link((exactReachesEnd) => {
+      for (const landingButton of landingButtons) {
+        landingButton.enabled = exactReachesEnd;
+      }
+    });
 
-    const predictPrompt = richText(strings.predictLandingStringProperty, 14, 290, true, true);
+    const prompt = computed([...dependencies], () =>
+      model.exactReachesEndProperty.value
+        ? strings.predictLandingStringProperty.value
+        : strings.noExactAtEndStringProperty.value,
+    );
+    const predictPrompt = richText(prompt, 14, 290, true, true);
+    predictPrompt.accessibleParagraph = prompt;
     const landingRow = row(...landingButtons);
     const feedbackText = richText(feedback, 13, 290, true, true);
-    preferences.predictFirstProperty.link((predictFirst) => {
+    // Not `accessibleParagraph`, which cannot be empty: there is no feedback before the prediction.
+    feedbackText.tagName = "p";
+    feedbackText.innerContent = feedback;
+    Multilink.multilink([preferences.predictFirstProperty, feedback], (predictFirst, feedbackValue) => {
       predictPrompt.visible = predictFirst;
       landingRow.visible = predictFirst;
-      feedbackText.visible = predictFirst;
+      feedbackText.visible = predictFirst && feedbackValue !== "";
     });
 
     const controls = column(
@@ -282,6 +312,11 @@ export class EulerScreenView extends LessonView {
 
     const readout = computed([...dependencies], () => this.buildReadout());
     const heunRk4Readout = computed([...dependencies], () => this.buildOverlayErrors());
+    const readouts = column(text(readout, 14, 270), text(heunRk4Readout, 13, 270));
+    readouts.accessibleParagraph = computed([readout, heunRk4Readout], () =>
+      [readout.value, heunRk4Readout.value].filter((part) => part !== "").join(" "),
+    );
+    this.tableParent.accessibleParagraph = computed([...dependencies], () => this.describeCurrentStep());
 
     // Table left, readouts right — top-aligned with a clear gap (not the centered `row` helper).
     const notes = new HBox({
@@ -293,11 +328,7 @@ export class EulerScreenView extends LessonView {
           spacing: 8,
           align: "left",
           children: [
-            new GatedNode(
-              column(text(readout, 14, 270), text(heunRk4Readout, 13, 270)),
-              revealedProperty,
-              strings.gateExactStringProperty,
-            ),
+            new GatedNode(readouts, revealedProperty, strings.gateExactStringProperty),
             richText(strings.orderHintStringProperty, 12, 270, false, true),
           ],
         }),
@@ -364,6 +395,24 @@ export class EulerScreenView extends LessonView {
     });
 
     Multilink.multilink([localeProperty, ...dependencies], () => this.redraw());
+  }
+
+  /** The latest row of the step table in words; the exact value is in the gated readout. */
+  private describeCurrentStep(): string {
+    const model = this.model;
+    const points = model.eulerPoints("euler");
+    const taken = Math.min(model.stepsTakenProperty.value, points.length - 1);
+    const current = points[taken];
+    if (current === undefined) {
+      return "";
+    }
+    const [x, y] = current;
+    return StringUtils.fillIn(StringManager.getInstance().getEulerA11yStrings().currentStepStringProperty.value, {
+      n: `${taken}`,
+      x: format(x, 3),
+      y: format(y, 4),
+      slope: format(model.equation.f(x, y), 3),
+    });
   }
 
   private buildReadout(): string {
@@ -492,7 +541,7 @@ export class EulerScreenView extends LessonView {
       plot.line(exactPoints, Colors.tertiaryColorProperty, 2);
     }
 
-    if (model.showHeunProperty.value) {
+    if (model.showHeunProperty.value && this.revealedProperty.value) {
       const heun = model.eulerPoints("heun");
       plot.line(heun, Colors.secondaryColorProperty, 2);
       for (const [x, y] of heun) {
@@ -500,7 +549,7 @@ export class EulerScreenView extends LessonView {
       }
     }
 
-    if (model.showRk4Property.value) {
+    if (model.showRk4Property.value && this.revealedProperty.value) {
       const rk4 = model.eulerPoints("rk4");
       plot.line(rk4, Colors.quaternaryColorProperty, 2);
       for (const [x, y] of rk4) {

@@ -95,4 +95,34 @@ describe("odeSolvers", () => {
     expect(rk).toBeGreaterThan(1.1);
     expect(rk).toBeLessThan(1.12);
   });
+
+  it("traces y′ = −x/y as one semicircle that ends at y = 0", () => {
+    const f: Slope = (x, y) => -x / y;
+    const bounds: Bounds = { xMin: -4, xMax: 4, yMin: -4, yMax: 4 };
+    for (const [x0, y0] of [
+      [0, 0.5],
+      [0, 1],
+      [0, -2],
+      [0, 3],
+      [1.5, 0.05],
+      [-2, -0.001],
+    ] as const) {
+      const radius = Math.hypot(x0, y0);
+      const points = traceSolution(f, x0, y0, bounds, 0.02, 0);
+      for (const [x, y] of points) {
+        expect(Math.sign(y)).toBe(Math.sign(y0));
+        expect(Math.abs(Math.hypot(x, y) - radius)).toBeLessThan(1e-3);
+      }
+      for (const [x, y] of [points[0]!, points.at(-1)!]) {
+        expect(Math.abs(y)).toBeLessThan(1e-3);
+        expect(Math.abs(x)).toBeCloseTo(radius, 3);
+      }
+      expect(points[0]![0]).toBeLessThan(points.at(-1)![0]);
+    }
+  });
+
+  it("a trace that starts on the singular line has only its starting point", () => {
+    const bounds: Bounds = { xMin: -4, xMax: 4, yMin: -4, yMax: 4 };
+    expect(traceSolution((x, y) => -x / y, 1, 0, bounds, 0.02, 0)).toEqual([[1, 0]]);
+  });
 });

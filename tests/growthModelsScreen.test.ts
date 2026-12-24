@@ -128,7 +128,6 @@ describe("GrowthModelsModel", () => {
     expect(model.solution(1)).toBe(0);
     model.tMaxProperty.value = 0.5;
     expect(model.extinctionTime).toBeCloseTo(0.6316, 3);
-    model.tMaxProperty.value = 0;
     model.y0Property.value = 0;
     expect(model.extinctionTime).toBe(0);
   });

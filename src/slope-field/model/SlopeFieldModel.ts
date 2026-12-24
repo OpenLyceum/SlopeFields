@@ -88,10 +88,15 @@ export class SlopeFieldModel implements TModel {
    * (RK4, h = (xMax − xMin) / 400).
    */
   public get currentSolution(): Array<readonly [number, number]> {
-    const eq = this.equation;
     const { x, y } = this.initialPointProperty.value;
+    return this.solutionThrough(x, y);
+  }
+
+  /** Numerical solution of the current equation through (x0, y0), as in `currentSolution`. */
+  public solutionThrough(x0: number, y0: number): Array<readonly [number, number]> {
+    const eq = this.equation;
     const h = (eq.domain.xMax - eq.domain.xMin) / 400;
-    return traceSolution(eq.f, x, y, eq.domain, h);
+    return traceSolution(eq.f, x0, y0, eq.domain, h, eq.singularY);
   }
 
   /** Pin the current initial point as a saved curve (oldest dropped past the cap). */
